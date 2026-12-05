@@ -1,0 +1,12 @@
+# Keep LF line endings in test inputs and expected outputs on every platform.
+# Otherwise a Windows checkout converts them to CRLF and the formatter (which
+# writes LF by default) sees every file as changed.
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.txt text eol=lf
+*.py text eol=lf
+
+# These files intentionally contain CRLF line endings; keep them byte-exact.
+cmakelang/format/testdata/test_lineend_win.cmake -text
+cmakelang/lint/test/expect_lint.cmake -text
+cmakelang/lint/test/lint_tests.cmake -text
