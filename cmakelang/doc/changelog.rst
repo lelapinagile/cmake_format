@@ -27,6 +27,7 @@ v0.7.0
   checks, ``super(Cls, self)``, ``io.open``, ``object`` base classes)
 * Document that Python config files are executed, and recommend YAML/JSON
 * Run the test suite with pytest (``python -m pytest``)
+* Move the VS Code extension to ``vscode_extension/`` at the repo root
 
 -----------
 v0.6 series

@@ -17,8 +17,8 @@ third_party/(.*)/.*
 tangent/util/stdio_filebuf.h
 
 # javascript poop
-cmake_format/vscode_extension/node_modules/.*
-cmake_format/vscode_extension/out/.*
+vscode_extension/node_modules/.*
+vscode_extension/out/.*
 
 # buildbot poop in source tree
 build

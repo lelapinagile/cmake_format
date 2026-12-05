@@ -46,7 +46,7 @@ Cut a Release
 12. Push the vscode package with::
 
       vsce publish --baseImagesUrl \
-      https://raw.githubusercontent.com/cheshirekow/cmakelang/master/cmakelang/vscode_extension
+      https://raw.githubusercontent.com/lelapinagile/cmake_format/master/vscode_extension
 
 .. __: https://github.com/cheshirekow/cmakelang/releases/tag/pseudo-staging
 .. __: https://github.com/cheshirekow/cmake-tools-rtd

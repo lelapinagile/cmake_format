@@ -33,8 +33,8 @@ export MANPATH="$NPM_PACKAGES/share/man:$(manpath)"
 * Build and publish with:
 
 ```
-vsce package --baseImagesUrl https://raw.githubusercontent.com/cheshirekow/cmakelang/master/cmakelang/vscode_extension
-vsce publish --baseImagesUrl https://raw.githubusercontent.com/cheshirekow/cmakelang/master/cmakelang/vscode_extension
+vsce package --baseImagesUrl https://raw.githubusercontent.com/lelapinagile/cmake_format/master/vscode_extension
+vsce publish --baseImagesUrl https://raw.githubusercontent.com/lelapinagile/cmake_format/master/vscode_extension
 ```
 
 * See https://code.visualstudio.com/docs/extensions/testing-extensions for CI notes

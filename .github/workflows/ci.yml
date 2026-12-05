@@ -64,6 +64,18 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
+      - name: Check that the wheel only ships the cmakelang package
+        run: |
+          python - <<'PY'
+          import glob, sys, zipfile
+          (whl,) = glob.glob("dist/*.whl")
+          names = zipfile.ZipFile(whl).namelist()
+          bad = [n for n in names
+                 if not n.startswith("cmakelang/") and ".dist-info/" not in n]
+          print(len(names), "files in", whl)
+          if bad:
+            sys.exit("Unexpected files in wheel:\n  " + "\n  ".join(bad))
+          PY
       - uses: actions/upload-artifact@v7
         with:
           name: dist

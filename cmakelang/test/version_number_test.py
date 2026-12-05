@@ -54,7 +54,7 @@ class TestVersionNumber(unittest.TestCase):
 
   def test_vscode_package_json(self):
     filepath = os.path.join(
-        self.repodir, "cmakelang/vscode_extension/package.json")
+        self.repodir, "vscode_extension/package.json")
     with open(filepath) as infile:
       data = json.load(infile)
 
@@ -66,7 +66,7 @@ class TestVersionNumber(unittest.TestCase):
 
   def test_vscode_packagelock_json(self):
     filepath = os.path.join(
-        self.repodir, "cmakelang/vscode_extension/package.json")
+        self.repodir, "vscode_extension/package-lock.json")
     with open(filepath) as infile:
       data = json.load(infile)
 
