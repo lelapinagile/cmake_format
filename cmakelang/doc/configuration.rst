@@ -9,6 +9,28 @@ common configuration system and in fact can share the same configuration
 file(s).
 
 The tools accept configuration files in yaml, json, or python format.
+We recommend YAML or JSON (see the security warning below).
+
+.. warning:: **Python configuration files run as code.**
+
+  A Python-format configuration file is loaded with ``exec()``. It runs with
+  the full permissions of whoever runs ``cmake-format`` or ``cmake-lint``.
+  Configuration files are detected automatically, so running these tools on a
+  checkout of an untrusted repository (a pull request from a stranger, a
+  downloaded source archive) can run that repository's code on your machine
+  or CI runner. This happens when the repository, or any parent directory of
+  the files you format, contains ``.cmake-format``, ``.cmake-format.py``,
+  ``cmake-format.py``, or a file referenced by ``include``.
+
+  In practice:
+
+  * Prefer ``.cmake-format.yaml`` or ``.cmake-format.json``. They are parsed
+    as data and never executed.
+  * When formatting or linting untrusted code, for example in CI on pull
+    requests from forks, pass your own trusted configuration explicitly with
+    ``--config-file`` instead of relying on automatic detection.
+  * A file whose name has no extension (such as ``.cmake-format``) is tried
+    as JSON, then YAML, and then as Python. So it can also run code.
 
 .. note::
 
@@ -16,7 +38,7 @@ The tools accept configuration files in yaml, json, or python format.
   tools require the ``pyyaml`` python package to be installed. This
   dependency is not enforced by default during installation since this
   is an optional feature. It can be enabled by installing with a
-  command like ``pip install cmakelang[YAML]``. Or you can install
+  command like ``pip install cmake-format-ng[YAML]``. Or you can install
   ``pyyaml`` manually.
 
 
