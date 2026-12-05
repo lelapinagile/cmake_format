@@ -37,6 +37,7 @@ html-gen = ["jinja2>=3.1.6"]
 
 [dependency-groups]
 test = ["pytest>=8", "pyyaml>=5.4", "jinja2>=3.1.6"]
+lint = ["ruff==0.16.9"]  # pinned: formatter output can change between versions
 
 [project.urls]
 Homepage = "https://github.com/lelapinagile/cmake_format"
@@ -74,3 +75,32 @@ version = { attr = "cmakelang.__version__" }
 testpaths = ["cmakelang/tests.py"]
 python_files = ["tests.py"]
 addopts = "-ra"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 80
+indent-width = 2
+extend-exclude = [
+  "cmakelang/tools/*.jinja.py",  # Jinja templates, not Python
+  "build_tooling",
+  "tangent",
+  ".cmake-format.py",  # cmake-format config DSL (uses injected `section`)
+]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "UP", "B"]
+# The formatter owns line length; the remaining long lines are strings and
+# URLs in comments.
+ignore = ["E501"]
+# Never auto-remove imports: several modules import for re-export or
+# for test collection.
+unfixable = ["F401"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test aggregators import test cases so unittest/pytest can collect them.
+"cmakelang/tests.py" = ["F401", "F403"]
+"**/__main__.py" = ["F401"]
+"cmakelang/parse/funs/__init__.py" = ["F401"]
