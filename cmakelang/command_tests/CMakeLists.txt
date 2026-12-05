@@ -4,6 +4,7 @@ set(_testnames
     TestAddCustomCommand
     TestAddExecutableCommand
     TestAddLibraryCommand
+    TestBlock
     TestConditional
     TestExport
     TestFile

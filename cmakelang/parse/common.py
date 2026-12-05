@@ -58,6 +58,7 @@ FlowType.WHILE = FlowType(1)
 FlowType.FOREACH = FlowType(2)
 FlowType.FUNCTION = FlowType(3)
 FlowType.MACRO = FlowType(4)
+FlowType.BLOCK = FlowType(5)
 
 
 class TreeNode(object):

@@ -3,6 +3,7 @@ import unittest
 # pylint: disable=unused-import
 from cmakelang.command_tests import (
     TestAddCustomCommand,
+    TestBlock,
     TestConditional,
     TestComment,
     TestCustomCommand,

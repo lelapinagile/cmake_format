@@ -15,6 +15,7 @@ py_library(
     "add_custom_command_tests.cmake",
     "add_executable_tests.cmake",
     "add_library_tests.cmake",
+    "block_tests.cmake",
     "conditional_tests.cmake",
     "export_tests.cmake",
     "external_project_tests.cmake",
