@@ -9,7 +9,6 @@ import tempfile
 
 
 class TestInvocations(unittest.TestCase):
-
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
     self.tempdir = None
@@ -26,9 +25,7 @@ class TestInvocations(unittest.TestCase):
     if not python_path_parts[0]:
       python_path_parts.pop(0)
     python_path_parts.append(os.path.dirname(parentdir))
-    self.env = {
-        'PYTHONPATH': os.pathsep.join(python_path_parts)
-    }
+    self.env = {'PYTHONPATH': os.pathsep.join(python_path_parts)}
     # NOTE: Windows needs SYSTEMROOT to initialize the interpreter
     if "SYSTEMROOT" in hostenv:
       self.env["SYSTEMROOT"] = hostenv["SYSTEMROOT"]
@@ -55,18 +52,23 @@ class TestInvocations(unittest.TestCase):
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
     with open(os.path.join(self.tempdir, 'test_out.cmake'), 'wb') as outfile:
-      subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
-                             infile_path], stdout=outfile, cwd=self.tempdir,
-                            env=self.env)
+      subprocess.check_call(
+        [sys.executable, '-Bm', 'cmakelang.format', infile_path],
+        stdout=outfile,
+        cwd=self.tempdir,
+        env=self.env,
+      )
 
-    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
-                 encoding='utf8') as infile:
+    with open(
+      os.path.join(self.tempdir, 'test_out.cmake'), encoding='utf8'
+    ) as infile:
       actual_text = infile.read()
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -79,18 +81,29 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
-                           '-o', os.path.join(self.tempdir, 'test_out.cmake'),
-                           infile_path], cwd=self.tempdir, env=self.env)
+    subprocess.check_call(
+      [
+        sys.executable,
+        '-Bm',
+        'cmakelang.format',
+        '-o',
+        os.path.join(self.tempdir, 'test_out.cmake'),
+        infile_path,
+      ],
+      cwd=self.tempdir,
+      env=self.env,
+    )
 
-    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
-                 encoding='utf8') as infile:
+    with open(
+      os.path.join(self.tempdir, 'test_out.cmake'), encoding='utf8'
+    ) as infile:
       actual_text = infile.read()
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -103,22 +116,27 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    ofd, tmpfile_path = tempfile.mkstemp(suffix='.txt', prefix='CMakeLists',
-                                         dir=self.tempdir)
+    ofd, tmpfile_path = tempfile.mkstemp(
+      suffix='.txt', prefix='CMakeLists', dir=self.tempdir
+    )
     os.close(ofd)
     shutil.copyfile(infile_path, tmpfile_path)
     os.chmod(tmpfile_path, 0o755)
     mode_before = os.stat(tmpfile_path).st_mode
-    subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
-                           '-i', tmpfile_path], cwd=self.tempdir, env=self.env)
+    subprocess.check_call(
+      [sys.executable, '-Bm', 'cmakelang.format', '-i', tmpfile_path],
+      cwd=self.tempdir,
+      env=self.env,
+    )
 
-    with open(os.path.join(tmpfile_path), 'r', encoding='utf8') as infile:
+    with open(os.path.join(tmpfile_path), encoding='utf8') as infile:
       actual_text = infile.read()
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -136,14 +154,23 @@ class TestInvocations(unittest.TestCase):
     formatted_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
     with open(os.devnull, "wb") as devnull:
-      statuscode = subprocess.call([
-          sys.executable, '-Bm', 'cmakelang.format',
-          '--check', unformatted_path], env=self.env, stderr=devnull)
+      statuscode = subprocess.call(
+        [
+          sys.executable,
+          '-Bm',
+          'cmakelang.format',
+          '--check',
+          unformatted_path,
+        ],
+        env=self.env,
+        stderr=devnull,
+      )
     self.assertEqual(1, statuscode)
 
-    statuscode = subprocess.call([
-        sys.executable, '-Bm', 'cmakelang.format',
-        '--check', formatted_path], env=self.env)
+    statuscode = subprocess.call(
+      [sys.executable, '-Bm', 'cmakelang.format', '--check', formatted_path],
+      env=self.env,
+    )
     self.assertEqual(0, statuscode)
 
   def test_stream_invocation(self):
@@ -155,24 +182,30 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    with open(infile_path, 'r', encoding='utf-8', newline='') as infile:
+    with open(infile_path, encoding='utf-8', newline='') as infile:
       input_bytes = infile.read().encode('utf-8')
 
     # NOTE: subprocess.run with input= works on all platforms; the previous
     # os.pipe()+preexec_fn version did not work on Windows.
-    proc = subprocess.run([sys.executable, '-Bm', 'cmakelang.format', '-'],
-                          input=input_bytes, stdout=subprocess.PIPE,
-                          cwd=self.tempdir, env=self.env, check=True)
+    proc = subprocess.run(
+      [sys.executable, '-Bm', 'cmakelang.format', '-'],
+      input=input_bytes,
+      stdout=subprocess.PIPE,
+      cwd=self.tempdir,
+      env=self.env,
+      check=True,
+    )
     actual_text = proc.stdout.decode('utf-8')
     if os.name == 'nt':
       # stdout is a text stream on Windows and may translate newlines
       actual_text = actual_text.replace('\r\n', '\n')
 
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -189,33 +222,51 @@ class TestInvocations(unittest.TestCase):
 
     # this invocation should fail
     invocation_result = subprocess.call(
-        [sys.executable, '-Bm', 'cmakelang.format',
-         '--outfile-path', os.path.join(self.tempdir, 'test_latin1_out.cmake'),
-         infile_path],
-        cwd=self.tempdir, env=self.env,
-        stderr=subprocess.PIPE)
+      [
+        sys.executable,
+        '-Bm',
+        'cmakelang.format',
+        '--outfile-path',
+        os.path.join(self.tempdir, 'test_latin1_out.cmake'),
+        infile_path,
+      ],
+      cwd=self.tempdir,
+      env=self.env,
+      stderr=subprocess.PIPE,
+    )
     self.assertNotEqual(
-        0, invocation_result,
-        msg="Expected cmake-format invocation to fail but did not")
+      0,
+      invocation_result,
+      msg="Expected cmake-format invocation to fail but did not",
+    )
 
     # this invocation should succeed
     subprocess.check_call(
-        [sys.executable, '-Bm', 'cmakelang.format',
-         '--input-encoding=latin1',
-         '--output-encoding=latin1',
-         '--outfile-path', os.path.join(self.tempdir, 'test_latin1_out.cmake'),
-         infile_path],
-        cwd=self.tempdir, env=self.env)
+      [
+        sys.executable,
+        '-Bm',
+        'cmakelang.format',
+        '--input-encoding=latin1',
+        '--output-encoding=latin1',
+        '--outfile-path',
+        os.path.join(self.tempdir, 'test_latin1_out.cmake'),
+        infile_path,
+      ],
+      cwd=self.tempdir,
+      env=self.env,
+    )
 
-    with open(os.path.join(self.tempdir, 'test_latin1_out.cmake'), 'r',
-                 encoding='latin1') as infile:
+    with open(
+      os.path.join(self.tempdir, 'test_latin1_out.cmake'), encoding='latin1'
+    ) as infile:
       actual_text = infile.read()
 
-    with open(expectfile_path, 'r', encoding='latin1') as infile:
+    with open(expectfile_path, encoding='latin1') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -228,18 +279,29 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
-                           '-o', os.path.join(self.tempdir, 'test_out.cmake'),
-                           infile_path], cwd=self.tempdir, env=self.env)
+    subprocess.check_call(
+      [
+        sys.executable,
+        '-Bm',
+        'cmakelang.format',
+        '-o',
+        os.path.join(self.tempdir, 'test_out.cmake'),
+        infile_path,
+      ],
+      cwd=self.tempdir,
+      env=self.env,
+    )
 
-    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
-                 encoding='utf8') as infile:
+    with open(
+      os.path.join(self.tempdir, 'test_out.cmake'), encoding='utf8'
+    ) as infile:
       actual_text = infile.read()
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -253,21 +315,32 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    subprocess.check_call([
-        sys.executable, '-Bm', 'cmakelang.format', '-c',
+    subprocess.check_call(
+      [
+        sys.executable,
+        '-Bm',
+        'cmakelang.format',
+        '-c',
         os.path.join(configdir, 'cmake-format-split-1.py'),
         os.path.join(configdir, 'cmake-format-split-2.py'),
-        '-o', os.path.join(self.tempdir, 'test_out.cmake'),
-        infile_path], cwd=self.tempdir, env=self.env)
+        '-o',
+        os.path.join(self.tempdir, 'test_out.cmake'),
+        infile_path,
+      ],
+      cwd=self.tempdir,
+      env=self.env,
+    )
 
-    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
-                 encoding='utf8') as infile:
+    with open(
+      os.path.join(self.tempdir, 'test_out.cmake'), encoding='utf8'
+    ) as infile:
       actual_text = infile.read()
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -281,21 +354,33 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    subprocess.check_call([
-        sys.executable, '-Bm', 'cmakelang.format',
-        '-c', os.path.join(configdir, 'cmake-format-split-1.py'),
-        '-c', os.path.join(configdir, 'cmake-format-split-2.py'),
-        '-o', os.path.join(self.tempdir, 'test_out.cmake'),
-        infile_path], cwd=self.tempdir, env=self.env)
+    subprocess.check_call(
+      [
+        sys.executable,
+        '-Bm',
+        'cmakelang.format',
+        '-c',
+        os.path.join(configdir, 'cmake-format-split-1.py'),
+        '-c',
+        os.path.join(configdir, 'cmake-format-split-2.py'),
+        '-o',
+        os.path.join(self.tempdir, 'test_out.cmake'),
+        infile_path,
+      ],
+      cwd=self.tempdir,
+      env=self.env,
+    )
 
-    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
-                 encoding='utf8') as infile:
+    with open(
+      os.path.join(self.tempdir, 'test_out.cmake'), encoding='utf8'
+    ) as infile:
       actual_text = infile.read()
-    with open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, encoding='utf8') as infile:
       expected_text = infile.read()
 
-    delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
-                                            actual_text.split('\n')))
+    delta_lines = list(
+      difflib.unified_diff(expected_text.split('\n'), actual_text.split('\n'))
+    )
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
@@ -306,13 +391,22 @@ class TestInvocations(unittest.TestCase):
     thisdir = os.path.realpath(os.path.dirname(__file__))
     for suffix in ["win", "unix"]:
       with self.subTest(lineending=suffix):
-        filename = "test_lineend_{}.cmake".format(suffix)
+        filename = f"test_lineend_{suffix}.cmake"
         infile_path = os.path.join(thisdir, 'testdata', filename)
         outfile_path = os.path.join(self.tempdir, filename)
-        subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
-                               '--line-ending=auto',
-                               '-o', outfile_path, infile_path],
-                              cwd=self.tempdir, env=self.env)
+        subprocess.check_call(
+          [
+            sys.executable,
+            '-Bm',
+            'cmakelang.format',
+            '--line-ending=auto',
+            '-o',
+            outfile_path,
+            infile_path,
+          ],
+          cwd=self.tempdir,
+          env=self.env,
+        )
         with open(infile_path, "rb") as infile:
           infile_bytes = infile.read()
         with open(outfile_path, "rb") as infile:
@@ -329,8 +423,10 @@ class TestInvocations(unittest.TestCase):
     shutil.copy2(expectfile_path, outfile_path)
     mtime_before = os.path.getmtime(outfile_path)
     subprocess.check_call(
-        [sys.executable, '-Bm', 'cmakelang.format', '-i', outfile_path],
-        cwd=self.tempdir, env=self.env)
+      [sys.executable, '-Bm', 'cmakelang.format', '-i', outfile_path],
+      cwd=self.tempdir,
+      env=self.env,
+    )
     mtime_after = os.path.getmtime(outfile_path)
     self.assertEqual(mtime_before, mtime_after)
 
@@ -342,18 +438,31 @@ class TestInvocations(unittest.TestCase):
     testfilepath = os.path.join(thisdir, 'testdata', 'test_invalid.cmake')
 
     with tempfile.NamedTemporaryFile(
-        suffix=".txt", prefix="CMakeLists", dir=self.tempdir) as outfile:
+      suffix=".txt", prefix="CMakeLists", dir=self.tempdir
+    ) as outfile:
       statuscode = subprocess.call(
-          [sys.executable, '-Bm', 'cmakelang.format', testfilepath],
-          stdout=outfile, stderr=outfile, env=self.env)
+        [sys.executable, '-Bm', 'cmakelang.format', testfilepath],
+        stdout=outfile,
+        stderr=outfile,
+        env=self.env,
+      )
     self.assertEqual(0, statuscode)
 
     with tempfile.NamedTemporaryFile(
-        suffix=".txt", prefix="CMakeLists", dir=self.tempdir) as outfile:
+      suffix=".txt", prefix="CMakeLists", dir=self.tempdir
+    ) as outfile:
       statuscode = subprocess.call(
-          [sys.executable, '-Bm', 'cmakelang.format', testfilepath,
-           "--require-valid-layout"],
-          stdout=outfile, stderr=outfile, env=self.env)
+        [
+          sys.executable,
+          '-Bm',
+          'cmakelang.format',
+          testfilepath,
+          "--require-valid-layout",
+        ],
+        stdout=outfile,
+        stderr=outfile,
+        env=self.env,
+      )
     self.assertEqual(1, statuscode)
 
 

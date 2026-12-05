@@ -2,7 +2,6 @@
 Test the include mechanism for loading configs
 """
 
-
 import os
 import shutil
 import tempfile
@@ -12,12 +11,12 @@ from cmakelang.format import __main__
 
 
 class TestConfigInclude(unittest.TestCase):
-
   outdir = None
 
   def setUp(self):
     self.outdir = tempfile.mkdtemp(
-        prefix="cmake-format-{}-".format(self._testMethodName))
+      prefix=f"cmake-format-{self._testMethodName}-"
+    )
 
   def tearDown(self):
     shutil.rmtree(self.outdir, ignore_errors=True)

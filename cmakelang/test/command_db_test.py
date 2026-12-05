@@ -1,14 +1,9 @@
-
 import unittest
 import subprocess
 
 from cmakelang.parse.funs import get_parse_db
 
-IGNORE_LIST = [
-    "endforeach",
-    "endfunction",
-    "endmacro"
-]
+IGNORE_LIST = ["endforeach", "endfunction", "endmacro"]
 
 
 class TestCommandDatabase(unittest.TestCase):
@@ -19,8 +14,8 @@ class TestCommandDatabase(unittest.TestCase):
   def test_all_commands_in_db(self):
     missing_commands = []
     proc = subprocess.Popen(
-        ["cmake", "--help-command-list"],
-        stdout=subprocess.PIPE)
+      ["cmake", "--help-command-list"], stdout=subprocess.PIPE
+    )
 
     parse_db = get_parse_db()
 

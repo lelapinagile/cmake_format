@@ -2,17 +2,20 @@ import logging
 
 from cmakelang.lex import TokenType
 from cmakelang.parse.argument_nodes import (
-    ArgGroupNode, PositionalGroupNode, StandardArgTree)
+  ArgGroupNode,
+  PositionalGroupNode,
+  StandardArgTree,
+)
 from cmakelang.parse.common import NodeType, TreeNode
 from cmakelang.parse.simple_nodes import CommentNode
 from cmakelang.parse.util import (
-    WHITESPACE_TOKENS,
-    get_tag,
-    get_normalized_kwarg,
-    iter_semantic_tokens,
-    only_comments_and_whitespace_remain,
-    PositionalSpec,
-    should_break
+  WHITESPACE_TOKENS,
+  get_tag,
+  get_normalized_kwarg,
+  iter_semantic_tokens,
+  only_comments_and_whitespace_remain,
+  PositionalSpec,
+  should_break,
 )
 
 logger = logging.getLogger(__name__)
@@ -66,8 +69,7 @@ def parse_add_library_standard(ctx, tokens, breakstack, sortable):
 
     # If it's a comment token not associated with an argument, then put it
     # directly into the parse tree at the current depth
-    if tokens[0].type in (TokenType.COMMENT,
-                          TokenType.BRACKET_COMMENT):
+    if tokens[0].type in (TokenType.COMMENT, TokenType.BRACKET_COMMENT):
       if state_ > parsing_name:
         if get_tag(tokens[0]) in ("unsort", "unsortable"):
           sortable = False
@@ -131,11 +133,21 @@ def parse_add_library_imported(ctx, tokens, breakstack):
     :see: https://cmake.org/cmake/help/latest/command/add_library.html
   """
   return StandardArgTree.parse(
-      ctx, tokens, npargs='+',
-      kwargs={},
-      flags=["SHARED", "STATIC", "MODULE", "OBJECT", "UNKOWN", "IMPORTED",
-             "GLOBAL"],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='+',
+    kwargs={},
+    flags=[
+      "SHARED",
+      "STATIC",
+      "MODULE",
+      "OBJECT",
+      "UNKOWN",
+      "IMPORTED",
+      "GLOBAL",
+    ],
+    breakstack=breakstack,
+  )
 
 
 def parse_add_library_object(ctx, tokens, breakstack):
@@ -172,9 +184,8 @@ def parse_add_library_object(ctx, tokens, breakstack):
       continue
 
     # If it's a comment, then add it at the current depth
-    if tokens[0].type in (TokenType.COMMENT,
-                          TokenType.BRACKET_COMMENT):
-      if not get_tag(tokens[0]) in ("sort", "sortable"):
+    if tokens[0].type in (TokenType.COMMENT, TokenType.BRACKET_COMMENT):
+      if get_tag(tokens[0]) not in ("sort", "sortable"):
         child = TreeNode(NodeType.COMMENT)
         tree.children.append(child)
         child.children.append(tokens.pop(0))
@@ -195,10 +206,8 @@ def parse_add_library_alias(ctx, tokens, breakstack):
     :see: https://cmake.org/cmake/help/latest/command/add_library.html#alias-libraries
   """
   return StandardArgTree.parse(
-      ctx, tokens, npargs=3,
-      kwargs={},
-      flags=["ALIAS"],
-      breakstack=breakstack)
+    ctx, tokens, npargs=3, kwargs={}, flags=["ALIAS"], breakstack=breakstack
+  )
 
 
 def parse_add_library_interface(ctx, tokens, breakstack):
@@ -209,10 +218,13 @@ def parse_add_library_interface(ctx, tokens, breakstack):
     :see: https://cmake.org/cmake/help/latest/command/add_library.html#interface-libraries
   """
   return StandardArgTree.parse(
-      ctx, tokens, npargs='+',
-      kwargs={},
-      flags=["INTERFACE", "IMPORTED", "GLOBAL"],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='+',
+    kwargs={},
+    flags=["INTERFACE", "IMPORTED", "GLOBAL"],
+    breakstack=breakstack,
+  )
 
 
 def parse_add_library(ctx, tokens, breakstack):
@@ -238,17 +250,19 @@ def parse_add_library(ctx, tokens, breakstack):
 
   if second_token is None:
     # All add_library() commands should have at least two arguments
-    logger.warning("Invalid add_library() command at %s",
-                   tokens[0].get_location())
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+    logger.warning(
+      "Invalid add_library() command at %s", tokens[0].get_location()
+    )
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   descriminator = second_token.spelling.upper()
   parsemap = {
-      "OBJECT": parse_add_library_object,
-      "ALIAS": parse_add_library_alias,
-      "INTERFACE": parse_add_library_interface,
-      "IMPORTED": parse_add_library_imported
+    "OBJECT": parse_add_library_object,
+    "ALIAS": parse_add_library_alias,
+    "INTERFACE": parse_add_library_interface,
+    "IMPORTED": parse_add_library_imported,
   }
   if descriminator in parsemap:
     return parsemap[descriminator](ctx, tokens, breakstack)

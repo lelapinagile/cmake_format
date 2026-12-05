@@ -29,8 +29,8 @@ def main():
 
   missing_commands = []
   proc = subprocess.Popen(
-      ["cmake", "--help-command-list"],
-      stdout=subprocess.PIPE)
+    ["cmake", "--help-command-list"], stdout=subprocess.PIPE
+  )
 
   parse_db = parse.funs.get_parse_db()
 
@@ -51,7 +51,7 @@ def main():
 
     outfile.write("\n\ndef populate_db(parse_db):\n")
     for command in missing_commands:
-      outfile.write('  parse_db["{0}"] = parse_{0}\n'.format(command))
+      outfile.write(f'  parse_db["{command}"] = parse_{command}\n')
 
 
 if __name__ == "__main__":

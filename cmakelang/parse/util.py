@@ -16,22 +16,20 @@ STRING_TYPES = (str,)
 
 IMPLICIT_PARG_TYPES = STRING_TYPES + (int,)
 
-WHITESPACE_TOKENS = (lex.TokenType.WHITESPACE,
-                     lex.TokenType.NEWLINE)
+WHITESPACE_TOKENS = (lex.TokenType.WHITESPACE, lex.TokenType.NEWLINE)
 
 # TODO(josh): Don't include FORMAT_OFF and FORMAT_ON in comment tokens. They
 # wont get reflowed within a comment block so there is no reason to parse them
 # as such.
 COMMENT_TOKENS = (lex.TokenType.COMMENT,)
 
-ONOFF_TOKENS = (lex.TokenType.FORMAT_ON,
-                lex.TokenType.FORMAT_OFF)
+ONOFF_TOKENS = (lex.TokenType.FORMAT_ON, lex.TokenType.FORMAT_OFF)
 
 ALL_COMMENT_TOKENS = (
-    lex.TokenType.COMMENT,
-    lex.TokenType.BRACKET_COMMENT,
-    lex.TokenType.FORMAT_ON,
-    lex.TokenType.FORMAT_OFF
+  lex.TokenType.COMMENT,
+  lex.TokenType.BRACKET_COMMENT,
+  lex.TokenType.FORMAT_ON,
+  lex.TokenType.FORMAT_OFF,
 )
 
 NON_SEMANTIC_TOKENS = ALL_COMMENT_TOKENS + WHITESPACE_TOKENS
@@ -51,15 +49,23 @@ class PositionalSpec(tuple):
   variable...
   """
 
-  def __new__(cls, nargs, sortable=False, tags=None, flags=None, legacy=False,
-              max_pargs_hwrap=None, always_wrap=None):
+  def __new__(
+    cls,
+    nargs,
+    sortable=False,
+    tags=None,
+    flags=None,
+    legacy=False,
+    max_pargs_hwrap=None,
+    always_wrap=None,
+  ):
     if not tags:
       tags = []
     if not flags:
       flags = []
     return tuple.__new__(
-        cls, (nargs, sortable, tags, flags, legacy, max_pargs_hwrap,
-              always_wrap))
+      cls, (nargs, sortable, tags, flags, legacy, max_pargs_hwrap, always_wrap)
+    )
 
   nargs = property(_itemgetter(0))
   npargs = property(_itemgetter(0))
@@ -72,13 +78,13 @@ class PositionalSpec(tuple):
 
   def replace(self, **kwargs):
     selfdict = {
-        "nargs": self.nargs,
-        "sortable": self.sortable,
-        "tags": list(self.tags),
-        "flags": list(self.flags),
-        "legacy": self.legacy,
-        "max_pargs_hwrap": self.max_pargs_hwrap,
-        "always_wrap": self.always_wrap
+      "nargs": self.nargs,
+      "sortable": self.sortable,
+      "tags": list(self.tags),
+      "flags": list(self.flags),
+      "legacy": self.legacy,
+      "max_pargs_hwrap": self.max_pargs_hwrap,
+      "always_wrap": self.always_wrap,
     }
     selfdict.update(kwargs)
     return PositionalSpec(**selfdict)
@@ -114,9 +120,10 @@ def is_valid_trailing_comment(token):
   """
   Return true if the token is a valid trailing comment
   """
-  return (token.type in (lex.TokenType.COMMENT,
-                         lex.TokenType.BRACKET_COMMENT) and
-          not comment_is_tag(token))
+  return token.type in (
+    lex.TokenType.COMMENT,
+    lex.TokenType.BRACKET_COMMENT,
+  ) and not comment_is_tag(token)
 
 
 def is_comment_matching_pattern(token, regex):
@@ -166,8 +173,9 @@ def next_is_trailing_comment(config, tokens):
   if len(tokens) < 2:
     return False
 
-  if (tokens[0].type == lex.TokenType.WHITESPACE
-      and is_valid_trailing_comment(tokens[1])):
+  if tokens[0].type == lex.TokenType.WHITESPACE and is_valid_trailing_comment(
+    tokens[1]
+  ):
     return True
   return False
 
@@ -189,7 +197,8 @@ def pargs_are_full(npargs, nconsumed):
     return nconsumed >= npargs
 
   assert isinstance(npargs, STRING_TYPES), (
-      "Unexpected npargs type {}".format(type(npargs)))
+    f"Unexpected npargs type {type(npargs)}"
+  )
 
   if npargs == "?":
     return nconsumed >= 1
@@ -200,8 +209,8 @@ def pargs_are_full(npargs, nconsumed):
   if npargs.endswith("+"):
     try:
       _ = int(npargs[:-1])
-    except ValueError:
-      raise ValueError("Unexepected npargs {}".format(npargs))
+    except ValueError as ex:
+      raise ValueError(f"Unexepected npargs {npargs}") from ex
   return False
 
 
@@ -214,7 +223,7 @@ def npargs_is_exact(npargs):
 
 def get_min_npargs(npargs):
   """If the npargs specification string indicates a minimum number of arguments
-     then return that value."""
+  then return that value."""
 
   if npargs is None:
     return 0
@@ -239,8 +248,7 @@ def get_min_npargs(npargs):
   except ValueError:
     pass
 
-  raise ValueError(
-      "Unexpected npargs {}({})".format(npargs, type(npargs).__name__))
+  raise ValueError(f"Unexpected npargs {npargs}({type(npargs).__name__})")
 
 
 LINE_TAG = re.compile(r"#\s*(cmake-format|cmf): ([^\n]*)")
@@ -269,8 +277,9 @@ def get_normalized_kwarg(token):
   Return uppercase token spelling if it is a word, otherwise return None
   """
 
-  if (token.type == lex.TokenType.UNQUOTED_LITERAL
-      and token.spelling.startswith('-')):
+  if token.type == lex.TokenType.UNQUOTED_LITERAL and token.spelling.startswith(
+    '-'
+  ):
     return token.spelling.lower()
 
   if token.type != lex.TokenType.WORD:
@@ -291,10 +300,12 @@ def should_break(token, breakstack):
 
 
 def only_comments_and_whitespace_remain(tokens, breakstack):
-  skip_tokens = (lex.TokenType.WHITESPACE,
-                 lex.TokenType.NEWLINE,
-                 lex.TokenType.COMMENT,
-                 lex.TokenType.BRACKET_COMMENT)
+  skip_tokens = (
+    lex.TokenType.WHITESPACE,
+    lex.TokenType.NEWLINE,
+    lex.TokenType.COMMENT,
+    lex.TokenType.BRACKET_COMMENT,
+  )
 
   for token in tokens:
     if token.type in skip_tokens:
@@ -312,8 +323,7 @@ def iter_syntactic_tokens(tokens):
   Return a generator over the list of tokens yielding only those that are
   not whitespace
   """
-  skip_tokens = (lex.TokenType.WHITESPACE,
-                 lex.TokenType.NEWLINE)
+  skip_tokens = (lex.TokenType.WHITESPACE, lex.TokenType.NEWLINE)
 
   for token in tokens:
     if token.type in skip_tokens:
@@ -422,8 +432,9 @@ def parse_pspec(pargs, flags):
 
   if flags:
     raise UserError(
-        "Illegal use of top-level 'flags' keyword with new-style positional"
-        " argument declaration")
+      "Illegal use of top-level 'flags' keyword with new-style positional"
+      " argument declaration"
+    )
 
   # If we only have one dictionary specification, then put it in a dictionary
   # so that we can do the rest consistently
@@ -437,7 +448,7 @@ def parse_pspec(pargs, flags):
       continue
 
     if isinstance(pargdecl, dict):
-        # A dictionary is interpreted as init kwargs
+      # A dictionary is interpreted as init kwargs
       if "npargs" not in pargdecl:
         pargdecl = dict(pargdecl)
         pargdecl["nargs"] = ZERO_OR_MORE
@@ -445,7 +456,7 @@ def parse_pspec(pargs, flags):
       continue
 
     if isinstance(pargdecl, (list, tuple)):
-        # A list or tuple is interpreted as (*args, [kwargs])
+      # A list or tuple is interpreted as (*args, [kwargs])
       args = list(pargdecl)
       kwargs = {}
       if isinstance(args[-1], dict):
@@ -462,8 +473,16 @@ class CommandSpec:
   command specifications. It also includes a command (or keyword) name.
   """
 
-  def __init__(self, name, pargs=None, flags=None, kwargs=None, spelling=None,
-               max_subgroups_hwrap=None, always_wrap=None):
+  def __init__(
+    self,
+    name,
+    pargs=None,
+    flags=None,
+    kwargs=None,
+    spelling=None,
+    max_subgroups_hwrap=None,
+    always_wrap=None,
+  ):
     super().__init__()
     scalar_types = (int,) + STRING_TYPES
 
@@ -478,9 +497,10 @@ class CommandSpec:
       self.pargs = parse_pspec(pargs, flags)
     except (TypeError, UserError) as ex:
       message = (
-          "Invalid user-supplied specification for positional arguments of "
-          "{}:\n{}".format(name, ex))
-      raise UserError(message)
+        "Invalid user-supplied specification for positional arguments of "
+        f"{name}:\n{ex}"
+      )
+      raise UserError(message) from ex
 
     self.kwargs = {}
 
@@ -491,8 +511,8 @@ class CommandSpec:
         items = list(kwargs)
       else:
         raise ValueError(
-            "Invalid type {} for kwargs of {}: {}"
-            .format(type(kwargs), name, kwargs))
+          f"Invalid type {type(kwargs)} for kwargs of {name}: {kwargs}"
+        )
 
       for keyword, spec in items:
         if isinstance(spec, scalar_types):
@@ -502,8 +522,7 @@ class CommandSpec:
         elif isinstance(spec, dict):
           self.kwargs[keyword] = CommandSpec(name=keyword, **spec)
         else:
-          raise ValueError("Unexpected type '{}' for kwargs"
-                           .format(type(kwargs)))
+          raise ValueError(f"Unexpected type '{type(kwargs)}' for kwargs")
 
   def is_flag(self, key):
     return self.kwargs.get(key, None) == 0
@@ -516,63 +535,57 @@ class CommandSpec:
       return subspec != 0
     if isinstance(subspec, STRING_TYPES + (CommandSpec,)):
       return True
-    raise ValueError("Unexpected kwargspec for {}: {}"
-                     .format(key, type(subspec)))
+    raise ValueError(f"Unexpected kwargspec for {key}: {type(subspec)}")
 
   def add(self, name, pargs=None, flags=None, kwargs=None, **extra):
-    self.kwargs[name.lower()] = CommandSpec(
-        name, pargs, flags, kwargs, **extra)
+    self.kwargs[name.lower()] = CommandSpec(name, pargs, flags, kwargs, **extra)
 
 
 def apply_overrides(spectree, pathkeystr, value):
   """Apply command specification overrides to a previously constructed
-     parse function tree."""
+  parse function tree."""
 
   if "." not in pathkeystr:
-    raise UserError("Invalid override key {}".format(pathkeystr))
+    raise UserError(f"Invalid override key {pathkeystr}")
   pathstr, keystr = pathkeystr.rsplit(".", 1)
 
   pathparts = pathstr.split("/")
 
   while pathparts:
     if not isinstance(spectree, CommandSpec):
-      raise InternalError("Invalid spectree entry of type {}"
-                          .format(type(spectree)))
+      raise InternalError(f"Invalid spectree entry of type {type(spectree)}")
 
     pathkey = pathparts.pop(0)
     if pathkey.startswith("parg"):
       if pathparts:
         raise UserError(
-            "Invalid override key {} contains path components after pspec"
-            .format(pathkeystr))
+          f"Invalid override key {pathkeystr} contains path components after pspec"
+        )
       try:
-        idx = int(pathkey[len("parg"):].strip("[]"))
-      except ValueError:
+        idx = int(pathkey[len("parg") :].strip("[]"))
+      except ValueError as ex:
         raise UserError(
-            "Invalid override key {} contains non-int pspec"
-            .format(pathkeystr))
+          f"Invalid override key {pathkeystr} contains non-int pspec"
+        ) from ex
       if idx > len(spectree.pargs):
-        raise UserError(
-            "Invalid override key {} is out of bounds"
-            .format(pathkeystr))
+        raise UserError(f"Invalid override key {pathkeystr} is out of bounds")
 
       repl = {keystr: value}
       spectree.pargs[idx] = spectree.pargs[idx].replace(**repl)
       return
 
     if pathkey not in spectree.kwargs:
-      raise UserError(
-          "Invalid override key {} at {}".format(pathkeystr, pathkey))
+      raise UserError(f"Invalid override key {pathkeystr} at {pathkey}")
     spectree = spectree.kwargs[pathkey]
 
   if not hasattr(spectree, keystr):
     raise UserError(
-        "Invalid override key {}, keypart {} is not valid for type {}"
-        .format(pathkeystr, keystr, type(spectree)))
+      f"Invalid override key {pathkeystr}, keypart {keystr} is not valid for type {type(spectree)}"
+    )
 
   try:
     setattr(spectree, keystr, value)
-  except AttributeError:
+  except AttributeError as ex:
     raise UserError(
-        "Invalid override key {}, can't set attribute {} for type {}"
-        .format(pathkeystr, keystr, type(spectree)))
+      f"Invalid override key {pathkeystr}, can't set attribute {keystr} for type {type(spectree)}"
+    ) from ex

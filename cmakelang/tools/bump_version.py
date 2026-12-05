@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 def stringify(version):
   """Given a version as a list/tuple of integers, return a list of strings
-     coresponding to the different semantic version components."""
+  coresponding to the different semantic version components."""
   version = list(str(x) for x in version)
   if len(version) > 3:
     version[3] = "dev" + version[3]
@@ -47,7 +47,7 @@ def get_current_version(filepath):
   Return the current version as a list of integers.
   """
   pattern = re.compile(INIT_VERSION_PATTERN)
-  with open(filepath, "r", encoding="utf-8") as infile:
+  with open(filepath, encoding="utf-8") as infile:
     for line in infile:
       match = pattern.match(line.strip())
       if match:
@@ -63,12 +63,12 @@ def process_init(filepath, version):
   """
   pattern = re.compile(INIT_VERSION_PATTERN)
   outpath = filepath + ".tmp"
-  with open(filepath, "r", encoding="utf-8") as infile:
+  with open(filepath, encoding="utf-8") as infile:
     with open(outpath, "w", encoding="utf-8") as outfile:
       for line in infile:
         match = pattern.match(line.strip())
         if match:
-          line = "VERSION = '{}'\n".format(format_pip_vstring(version))
+          line = f"VERSION = '{format_pip_vstring(version)}'\n"
         outfile.write(line)
   os.rename(outpath, filepath)
   return version
@@ -79,10 +79,10 @@ def process_installation_rst(filepath, version):
   Process doc/installation.rst which uses the version number in some examples
   """
   pattern = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
-  repl = "v{0}.{1}.{2}".format(*version[:3])
+  repl = "v{}.{}.{}".format(*version[:3])
   outpath = filepath + ".tmp"
 
-  with open(filepath, "r", encoding="utf-8") as infile:
+  with open(filepath, encoding="utf-8") as infile:
     with open(outpath, "w", encoding="utf-8") as outfile:
       for line in infile:
         line = pattern.sub(repl, line)
@@ -94,7 +94,7 @@ def process_json(filepath, version):
   """
   Process the vscode extension package.json and package-lock.json files
   """
-  with open(filepath, "r", encoding="utf-8") as infile:
+  with open(filepath, encoding="utf-8") as infile:
     data = json.load(infile, object_pairs_hook=collections.OrderedDict)
   data["version"] = format_semver(version)
   with open(filepath, "w", encoding="utf-8") as outfile:
@@ -124,13 +124,14 @@ def main():
 
   process_init(init_path, new_version)
   process_installation_rst(
-      os.path.join(rootdir, "cmakelang/doc/installation.rst"), new_version)
+    os.path.join(rootdir, "cmakelang/doc/installation.rst"), new_version
+  )
   process_json(
-      os.path.join(rootdir, "vscode_extension/package.json"),
-      new_version)
+    os.path.join(rootdir, "vscode_extension/package.json"), new_version
+  )
   process_json(
-      os.path.join(rootdir, "vscode_extension/package-lock.json"),
-      new_version)
+    os.path.join(rootdir, "vscode_extension/package-lock.json"), new_version
+  )
   return 0
 
 

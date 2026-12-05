@@ -9,6 +9,7 @@ class TestAddLibraryCommand(TestBase):
   """
   Test various examples of add_library()
   """
+
   kExpectNumSidecarTests = 9
 
   def test_parse_with_concluding_comments(self):
@@ -18,26 +19,41 @@ add_library(foo STATIC EXCLUDE_FROM_ALL foo.cc bar.cc
             )
 """
     self.expect_parse = [
-      (NodeType.BODY, [
-        (NodeType.STATEMENT, [
-          (NodeType.FUNNAME, []),
-          (NodeType.LPAREN, []),
-          (NodeType.ARGGROUP, [
-            (NodeType.PARGGROUP, [
-              (NodeType.ARGUMENT, []),
-              (NodeType.FLAG, []),
-              (NodeType.FLAG, []),
-            ]),
-            (NodeType.PARGGROUP, [
-              (NodeType.ARGUMENT, []),
-              (NodeType.ARGUMENT, []),
-            ]),
-            (NodeType.COMMENT, []),
-          ]),
-          (NodeType.RPAREN, []),
-        ]),
-        (NodeType.WHITESPACE, []),
-      ]),
+      (
+        NodeType.BODY,
+        [
+          (
+            NodeType.STATEMENT,
+            [
+              (NodeType.FUNNAME, []),
+              (NodeType.LPAREN, []),
+              (
+                NodeType.ARGGROUP,
+                [
+                  (
+                    NodeType.PARGGROUP,
+                    [
+                      (NodeType.ARGUMENT, []),
+                      (NodeType.FLAG, []),
+                      (NodeType.FLAG, []),
+                    ],
+                  ),
+                  (
+                    NodeType.PARGGROUP,
+                    [
+                      (NodeType.ARGUMENT, []),
+                      (NodeType.ARGUMENT, []),
+                    ],
+                  ),
+                  (NodeType.COMMENT, []),
+                ],
+              ),
+              (NodeType.RPAREN, []),
+            ],
+          ),
+          (NodeType.WHITESPACE, []),
+        ],
+      ),
     ]
 
   def test_sort_arguments(self):

@@ -7,7 +7,9 @@ from cmakelang.common import InternalError
 from cmakelang.format.formatter import get_comment_lines
 from cmakelang.lex import TokenType, Token
 from cmakelang.parse.argument_nodes import (
-    ArgGroupNode, ConditionalGroupNode, PositionalGroupNode
+  ArgGroupNode,
+  ConditionalGroupNode,
+  PositionalGroupNode,
 )
 from cmakelang.parse.body_nodes import BodyNode, FlowControlNode
 from cmakelang.parse.simple_nodes import CommentNode
@@ -43,7 +45,7 @@ def find_statements_in_subtree(subtree, funnames):
 
 def find_nodes_in_subtree(subtree, nodetypes):
   """Return a generator that yields all nodes in the `subtree` which are of the
-     given type(s) `nodetypes`.
+  given type(s) `nodetypes`.
   """
   if isinstance(subtree, (list, tuple)):
     queue = subtree
@@ -69,8 +71,7 @@ def loop_contains_argn(loop_stmt):
 
 
 def statement_is_fundef(node):
-  """Return true if a statement node is for a function or macro definition.
-  """
+  """Return true if a statement node is for a function or macro definition."""
   tokens = node.get_semantic_tokens()
   if not tokens:
     return False
@@ -86,7 +87,7 @@ def get_prefix_comment(prevchild):
   for idx in range(2):
     if not isinstance(prevchild[idx], TreeNode):
       return None
-  if not prevchild[0].node_type is NodeType.WHITESPACE:
+  if prevchild[0].node_type is not NodeType.WHITESPACE:
     return None
 
   newline_count = 0
@@ -95,15 +96,15 @@ def get_prefix_comment(prevchild):
   if newline_count > 1:
     return None
 
-  if not prevchild[1].node_type is NodeType.COMMENT:
+  if prevchild[1].node_type is not NodeType.COMMENT:
     return None
   return prevchild[1]
 
 
 def get_list_outvar(node):
   """Given a statement parse node for a `list()` command, inspect the
-     subcommand and extract the token corresponding to the output
-     variable name."""
+  subcommand and extract the token corresponding to the output
+  variable name."""
   semtoks = node.argtree.parg_groups[0].get_tokens(kind="semantic")
   listcmd = semtoks[0].spelling
   if listcmd.upper() in ("LENGTH", "GET", "JOIN", "SUBLIST"):
@@ -154,7 +155,7 @@ def get_scope_of_assignment(set_node):
 
 def make_varref_callback(repl):
   """Return a function for regex substitution to replace a variable
-     substitution regex with a stub string."""
+  substitution regex with a stub string."""
 
   def varref_callback(matchobj):
     if matchobj.group(1):
@@ -175,8 +176,9 @@ def mock_varrefs(tokenstr, repl=None):
     repl = "foo"
 
   varref = re.compile(
-      r"(?<!\\)(\\\\)*"
-      r"\$\{(?:(?:[A-Za-z0-9_./+-])|(?:\\[^A-Za-z0-9_./+-]))+\}")
+    r"(?<!\\)(\\\\)*"
+    r"\$\{(?:(?:[A-Za-z0-9_./+-])|(?:\\[^A-Za-z0-9_./+-]))+\}"
+  )
 
   # NOTE(josh): in python2 we are not allowed to use \1 when the match is
   # empty, so we have to use a callback function to implement the replacement.
@@ -204,8 +206,7 @@ class LintChecker:
     return (self.cfg, self.local_ctx)
 
   def check_basics(self, infile_content):
-    """Perform  basic checks before even lexing the file
-    """
+    """Perform  basic checks before even lexing the file"""
     (cfg, local_ctx) = self.context
     lines = infile_content.split("\n")
     indent_regex = re.compile(r"([ \t]*)(.*)")
@@ -216,17 +217,16 @@ class LintChecker:
       lineno += 1
       if len(line) > cfg.format.line_width:
         local_ctx.record_lint(
-            "C0301", len(line), cfg.format.line_width, location=(lineno,))
+          "C0301", len(line), cfg.format.line_width, location=(lineno,)
+        )
 
       if line.endswith("\r"):
         if cfg.format.line_ending == "unix":
-          local_ctx.record_lint(
-              "C0327", "windows", location=(lineno,))
+          local_ctx.record_lint("C0327", "windows", location=(lineno,))
         line = line[:-1]
       else:
         if cfg.format.line_ending == "windows":
-          local_ctx.record_lint(
-              "C0327", "unix", location=(lineno,))
+          local_ctx.record_lint("C0327", "unix", location=(lineno,))
 
       if len(line.rstrip()) != len(line):
         local_ctx.record_lint("C0303", location=(lineno,))
@@ -237,18 +237,21 @@ class LintChecker:
         if "\t" in indentation:
           colno = indentation.find("\t")
           local_ctx.record_lint(
-              "C0306", "tab", "space", location=(lineno, colno))
+            "C0306", "tab", "space", location=(lineno, colno)
+          )
       elif cfg.format.fractional_tab_policy == "round-up":
         if " " in indentation:
           colno = indentation.find(" ")
           local_ctx.record_lint(
-              "C0306", "space", "tab", location=(lineno, colno))
+            "C0306", "space", "tab", location=(lineno, colno)
+          )
       else:
         subindent = indentation.lstrip("\t")
         if "\t" in subindent:
           colno = len(indentation) - len(subindent)
           local_ctx.record_lint(
-              "C0306", "space", "tab", location=(lineno, colno))
+            "C0306", "space", "tab", location=(lineno, colno)
+          )
 
     # check that the file ends with newline
     if not infile_content.endswith("\n"):
@@ -259,17 +262,19 @@ class LintChecker:
     (_, local_ctx) = self.context
 
     missing_suffix = re.compile(
-        r"(?<!\\)(?:\\\\)*"
-        r"(\$\{)((?:(?:[A-Za-z0-9_./+-])|(?:\\[^A-Za-z0-9_./+-]))+)")
+      r"(?<!\\)(?:\\\\)*"
+      r"(\$\{)((?:(?:[A-Za-z0-9_./+-])|(?:\\[^A-Za-z0-9_./+-]))+)"
+    )
 
     missing_prefix = re.compile(
-        r"(?<!\\)(?:\\\\)*"
-        r"(\$|\{)((?:(?:[A-Za-z0-9_./+-])|(?:\\[^A-Za-z0-9_./+-]))+)")
+      r"(?<!\\)(?:\\\\)*"
+      r"(\$|\{)((?:(?:[A-Za-z0-9_./+-])|(?:\\[^A-Za-z0-9_./+-]))+)"
+    )
 
     match_types = (
-        TokenType.QUOTED_LITERAL,
-        TokenType.UNQUOTED_LITERAL,
-        TokenType.BRACKET_ARGUMENT
+      TokenType.QUOTED_LITERAL,
+      TokenType.UNQUOTED_LITERAL,
+      TokenType.BRACKET_ARGUMENT,
     )
 
     for token in tokens:
@@ -287,36 +292,39 @@ class LintChecker:
           continue
 
         local_ctx.record_lint(
-            "W0106", "open", catmatch, location=token.get_location())
+          "W0106", "open", catmatch, location=token.get_location()
+        )
         continue
 
       match = missing_suffix.search(resolved)
       if match and variables.CASE_SENSITIVE_REGEX.match(match.group(2)):
         local_ctx.record_lint(
-            "W0106", "closing", catmatch, location=token.get_location())
+          "W0106", "closing", catmatch, location=token.get_location()
+        )
         continue
 
   def check_for_custom_parse_logic(self, stmt_node):
     """Ensure that a function or macro definition doesn't contain custom parser
-      logic. The check is heuristic, but what we look for is a loop over ARGN
-      where the body of the loop contains multiple conditional checks against
-      the string value of the arguments
+    logic. The check is heuristic, but what we look for is a loop over ARGN
+    where the body of the loop contains multiple conditional checks against
+    the string value of the arguments
     """
     (cfg, local_ctx) = self.context
     block = stmt_node.parent.get_block_with(stmt_node)
-    for _ in find_statements_in_subtree(
-        block.body, ("cmake_parse_arguments",)):
+    for _ in find_statements_in_subtree(block.body, ("cmake_parse_arguments",)):
       # function/macro definition uses the std parser, so the check is complete
       return
 
     for loop_stmt in find_statements_in_subtree(
-        block.body, ("foreach", "while")):
+      block.body, ("foreach", "while")
+    ):
       if loop_contains_argn(loop_stmt):
         conditional_count = 0
         loopvar = loop_stmt.argtree.get_semantic_tokens()[0]
         loop_body = loop_stmt.parent.get_block_with(loop_stmt).body
         for conditional in find_nodes_in_subtree(
-            loop_body, ConditionalGroupNode):
+          loop_body, ConditionalGroupNode
+        ):
           tokens = conditional.get_semantic_tokens()
           if not tokens:
             continue
@@ -329,7 +337,7 @@ class LintChecker:
 
   def check_argument_names(self, defn_node):
     """Check that the argument names in a function or macro definition match
-      the required pattern."""
+    the required pattern."""
     (cfg, local_ctx) = self.context
     tokens = defn_node.argtree.get_semantic_tokens()[1:]
     seen_names = set()
@@ -339,24 +347,35 @@ class LintChecker:
         break
       if token.type is not TokenType.WORD:
         local_ctx.record_lint(
-            "E0109", token.spelling, location=token.get_location())
+          "E0109", token.spelling, location=token.get_location()
+        )
       else:
         if token.spelling in seen_names:
           local_ctx.record_lint(
-              "E0108", token.spelling, location=token.get_location())
+            "E0108", token.spelling, location=token.get_location()
+          )
         elif token.spelling.lower() in uncase_names:
           local_ctx.record_lint(
-              "C0202", token.spelling, location=token.get_location())
+            "C0202", token.spelling, location=token.get_location()
+          )
         elif not re.match(cfg.lint.argument_var_pattern, token.spelling):
           local_ctx.record_lint(
-              "C0103", "argument", token.spelling,
-              cfg.lint.argument_var_pattern, location=token.get_location())
+            "C0103",
+            "argument",
+            token.spelling,
+            cfg.lint.argument_var_pattern,
+            location=token.get_location(),
+          )
         seen_names.add(token.spelling)
         uncase_names.add(token.spelling.lower())
 
     if len(tokens) > cfg.lint.max_arguments:
-      local_ctx.record_lint("R0913", len(tokens), cfg.lint.max_arguments,
-                            location=defn_node.get_location())
+      local_ctx.record_lint(
+        "R0913",
+        len(tokens),
+        cfg.lint.max_arguments,
+        location=defn_node.get_location(),
+      )
 
   def check_name_against_pattern(self, defn_node, pattern):
     """Check that a function or macro name matches the required pattern."""
@@ -368,8 +387,12 @@ class LintChecker:
     token = tokens.pop(0)  # function/macro name
     if not re.match(pattern, token.spelling):
       local_ctx.record_lint(
-          "C0103", funname.lower(), token.spelling, pattern,
-          location=token.get_location())
+        "C0103",
+        funname.lower(),
+        token.spelling,
+        pattern,
+        location=token.get_location(),
+      )
 
   def check_defn(self, defn_node, name_pattern):
     """Perform checks on a function or macro"""
@@ -387,23 +410,29 @@ class LintChecker:
 
     block = defn_node.parent.get_block_with(defn_node)
     return_count = sum(
-        1 for _ in find_statements_in_subtree(block.body, ("return",)))
+      1 for _ in find_statements_in_subtree(block.body, ("return",))
+    )
     if return_count > cfg.lint.max_returns:
-      local_ctx.record_lint("R0911", return_count, cfg.lint.max_returns,
-                            location=(body_line,))
+      local_ctx.record_lint(
+        "R0911", return_count, cfg.lint.max_returns, location=(body_line,)
+      )
 
     branch_count = sum(
-        1 for _ in find_statements_in_subtree(
-            block.body, ("if", "elseif", "else")))
+      1
+      for _ in find_statements_in_subtree(block.body, ("if", "elseif", "else"))
+    )
     if branch_count > cfg.lint.max_branches:
-      local_ctx.record_lint("R0912", branch_count, cfg.lint.max_branches,
-                            location=(body_line,))
+      local_ctx.record_lint(
+        "R0912", branch_count, cfg.lint.max_branches, location=(body_line,)
+      )
 
     stmt_count = sum(
-        1 for _ in find_nodes_in_subtree(block.body, StatementNode))
+      1 for _ in find_nodes_in_subtree(block.body, StatementNode)
+    )
     if stmt_count > cfg.lint.max_statements:
-      local_ctx.record_lint("R0915", stmt_count, cfg.lint.max_statements,
-                            location=(body_line,))
+      local_ctx.record_lint(
+        "R0915", stmt_count, cfg.lint.max_statements, location=(body_line,)
+      )
 
   def check_fundef(self, node):
     """Perform checks on a function definition"""
@@ -417,7 +446,7 @@ class LintChecker:
 
   def check_foreach(self, node):
     """Make sure that the loop variable matches the function argument
-       pattern."""
+    pattern."""
     (cfg, local_ctx) = self.context
 
     tokens = node.get_semantic_tokens()
@@ -426,8 +455,12 @@ class LintChecker:
     token = tokens.pop(0)  # loopvaraible
     if not re.match(cfg.lint.argument_var_pattern, token.spelling):
       local_ctx.record_lint(
-          "C0103", "argument", token.spelling, cfg.lint.argument_var_pattern,
-          location=token.get_location())
+        "C0103",
+        "argument",
+        token.spelling,
+        cfg.lint.argument_var_pattern,
+        location=token.get_location(),
+      )
 
   def check_flow_control(self, node):
     """Perform checks on a flowcontrol node."""
@@ -442,7 +475,7 @@ class LintChecker:
 
   def parse_pragmas_from_token(self, content, row, col, suppressions):
     """Parse any cmake-lint directives (pragmas) from line-comment
-      tokens at the current scope."""
+    tokens at the current scope."""
 
     (_, local_ctx) = self.context
     items = content.split()
@@ -459,15 +492,13 @@ class LintChecker:
           if local_ctx.is_idstr(idstr):
             suppressions.append(idstr)
           else:
-            local_ctx.record_lint(
-                "E0012", idstr, location=(row, col))
+            local_ctx.record_lint("E0012", idstr, location=(row, col))
       else:
-        local_ctx.record_lint(
-            "E0011", key, location=(row, col))
+        local_ctx.record_lint("E0011", key, location=(row, col))
 
   def parse_pragmas_from_comment(self, node):
     """Parse any cmake-lint directives (pragmas) from line comment tokens within
-      the comment node."""
+    the comment node."""
     suppressions = []
     for child in node.children:
       if not isinstance(child, Token):
@@ -480,7 +511,7 @@ class LintChecker:
         continue
 
       row, col, _ = token.get_location()
-      content = token.spelling[len(pragma_prefix):]
+      content = token.spelling[len(pragma_prefix) :]
       col += len(pragma_prefix)
       self.parse_pragmas_from_token(content, row, col, suppressions)
 
@@ -512,10 +543,12 @@ class LintChecker:
           prefix_comment = get_prefix_comment(prevchild)
           if not prefix_comment:
             local_ctx.record_lint(
-                "C0111", location=child.get_semantic_tokens()[0].get_location())
+              "C0111", location=child.get_semantic_tokens()[0].get_location()
+            )
           elif not "".join(get_comment_lines(cfg, prefix_comment)).strip():
             local_ctx.record_lint(
-                "C0112", location=child.get_semantic_tokens()[0].get_location())
+              "C0112", location=child.get_semantic_tokens()[0].get_location()
+            )
 
       # Check spacing between statements at block level
       # TODO(josh): move into flow-control and statement checkers? Would
@@ -529,14 +562,19 @@ class LintChecker:
           local_ctx.record_lint("C0321", location=child.get_location())
         elif prevchild[0].count_newlines() < cfg.lint.min_statement_spacing:
           local_ctx.record_lint(
-              "C0305", "not enough", location=child.get_location())
+            "C0305", "not enough", location=child.get_location()
+          )
         elif prevchild[0].count_newlines() > cfg.lint.max_statement_spacing:
           local_ctx.record_lint(
-              "C0305", "too many", location=child.get_location())
+            "C0305", "too many", location=child.get_location()
+          )
 
-      if (isinstance(child, StatementNode) and
-          child.get_funname() in ("break", "continue", "return")):
-        for _ in find_nodes_in_subtree(node.children[idx + 1:], StatementNode):
+      if isinstance(child, StatementNode) and child.get_funname() in (
+        "break",
+        "continue",
+        "return",
+      ):
+        for _ in find_nodes_in_subtree(node.children[idx + 1 :], StatementNode):
           local_ctx.record_lint("W0101", location=child.get_location())
           break
 
@@ -558,14 +596,15 @@ class LintChecker:
           continue
         if kwarg in kwargs_seen:
           local_ctx.record_lint(
-              "E1122", kwarg, location=kwarg_token.get_location())
+            "E1122", kwarg, location=kwarg_token.get_location()
+          )
         kwargs_seen.add(kwarg)
 
   def check_positional_group(self, node):
     """Perform checks on a positional group node."""
     (_, local_ctx) = self.context
     if node.spec is None:
-      raise InternalError("Missing node.spec for {}".format(node))
+      raise InternalError(f"Missing node.spec for {node}")
     min_npargs = get_min_npargs(node.spec.npargs)
     semantic_tokens = node.get_semantic_tokens()
     if len(semantic_tokens) < min_npargs:
@@ -576,7 +615,7 @@ class LintChecker:
 
   def check_is_in_loop(self, node):
     """Ensure that a break() or continue() statement has a foreach() or
-      while() node in it's ancestry."""
+    while() node in it's ancestry."""
     (_, local_ctx) = self.context
     prevparent = node
     parent = node.parent
@@ -599,7 +638,8 @@ class LintChecker:
       prevparent = parent
       parent = parent.parent
     local_ctx.record_lint(
-        "E0103", node.get_funname(), location=node.get_location())
+      "E0103", node.get_funname(), location=node.get_location()
+    )
 
   def check_assignment(self, node):
     """Checks on a variable assignment."""
@@ -628,45 +668,68 @@ class LintChecker:
       pattern = cfg.lint.global_var_pattern
       if not re.match(pattern, resolved):
         local_ctx.record_lint(
-            "C0103", "CACHE variable", varname.spelling, pattern,
-            location=varname.get_location())
+          "C0103",
+          "CACHE variable",
+          varname.spelling,
+          pattern,
+          location=varname.get_location(),
+        )
     elif scope is Scope.INTERNAL:
       # variable is global scope but private
       pattern = cfg.lint.internal_var_pattern
       if not re.match(pattern, resolved):
         local_ctx.record_lint(
-            "C0103", "INTERNAL variable", varname.spelling,
-            cfg.lint.internal_var_pattern,
-            location=varname.get_location())
+          "C0103",
+          "INTERNAL variable",
+          varname.spelling,
+          cfg.lint.internal_var_pattern,
+          location=varname.get_location(),
+        )
     elif scope is Scope.PARENT:
       # indeterminate scope, but it's not global
-      pattern = "|".join([
+      pattern = "|".join(
+        [
           cfg.lint.public_var_pattern,
           cfg.lint.private_var_pattern,
           cfg.lint.local_var_pattern,
-      ])
+        ]
+      )
 
       if not re.match(pattern, resolved):
         local_ctx.record_lint(
-            "C0103", "PARENT_SCOPE variable", varname.spelling, pattern,
-            location=varname.get_location())
+          "C0103",
+          "PARENT_SCOPE variable",
+          varname.spelling,
+          pattern,
+          location=varname.get_location(),
+        )
     elif scope is Scope.LOCAL:
       pattern = cfg.lint.local_var_pattern
       if not re.match(pattern, resolved):
         local_ctx.record_lint(
-            "C0103", "local variable", varname.spelling,
-            pattern, location=varname.get_location())
+          "C0103",
+          "local variable",
+          varname.spelling,
+          pattern,
+          location=varname.get_location(),
+        )
     elif scope is Scope.DIRECTORY:
       # We cannot tell by assignment whether it's meant to be public or private,
       # but it must match one of these patterns
-      pattern = "|".join([
+      pattern = "|".join(
+        [
           cfg.lint.public_var_pattern,
           cfg.lint.private_var_pattern,
-      ])
+        ]
+      )
       if not re.match(pattern, resolved):
         local_ctx.record_lint(
-            "C0103", "directory variable", varname.spelling, pattern,
-            location=varname.get_location())
+          "C0103",
+          "directory variable",
+          varname.spelling,
+          pattern,
+          location=varname.get_location(),
+        )
 
   def check_statement(self, node):
     """Perform checks on a statement."""
@@ -696,8 +759,8 @@ class LintChecker:
     if not variables.CASE_SENSITIVE_REGEX.match(varname):
       # variable name is a match for a builtin except for case
       local_ctx.record_lint(
-          "W0105", contextstr, varname,
-          location=token.get_location())
+        "W0105", contextstr, varname, location=token.get_location()
+      )
 
   def check_variable_assignments(self, tree):
     """
@@ -722,8 +785,7 @@ class LintChecker:
     # global/directory/local namespaces and can check for usage before
     # assignment, shadowing, etc
     for token in tree.get_tokens(kind="semantic"):
-      if token.type not in (
-          TokenType.QUOTED_LITERAL, TokenType.DEREF):
+      if token.type not in (TokenType.QUOTED_LITERAL, TokenType.DEREF):
         continue
       for varname in re.findall(r"\$\{([\w_]+)\}", token.spelling):
         self.check_varname(varname, token, "Reference to")
@@ -775,21 +837,31 @@ class LintChecker:
 
       # Instead of using the column, we could get the previous token in the
       # token stream
-      actual_indentation = (
-          len(self._indent_token.spelling) +
-          self._indent_token.spelling.count("\t") * (cfg.format.tab_size - 1))
+      actual_indentation = len(
+        self._indent_token.spelling
+      ) + self._indent_token.spelling.count("\t") * (cfg.format.tab_size - 1)
 
       if self.am_in_arggroup():
         if actual_indentation < desired_indentation:
           local_ctx.record_lint(
-              "C0307", self._indent_token.spelling, token.spelling,
-              " " * desired_indentation, ">", location=token.get_location())
+            "C0307",
+            self._indent_token.spelling,
+            token.spelling,
+            " " * desired_indentation,
+            ">",
+            location=token.get_location(),
+          )
       else:
         if actual_indentation != desired_indentation:
           msg = "->".join([str(x) for x in self._node_stack])
           local_ctx.record_lint(
-              "C0307", self._indent_token.spelling, token.spelling,
-              " " * desired_indentation, msg, location=token.get_location())
+            "C0307",
+            self._indent_token.spelling,
+            token.spelling,
+            " " * desired_indentation,
+            msg,
+            location=token.get_location(),
+          )
 
       self._indent_token = None
 

@@ -83,7 +83,7 @@ def dump_markup(nodes, config, outfile=None, indent=None):
           inlines.append(token.spelling.strip().lstrip('#'))
       items = markup.parse(inlines, config)
       for item in items:
-        outfile.write("{}\n".format(item))
+        outfile.write(f"{item}\n")
       outfile.write("\n")
 
     if not hasattr(node, 'children'):
@@ -118,10 +118,10 @@ def dump_parsedb(parsedb, outfile=None, indent=None):
 
     outfile.write(name)
     if isinstance(value, StandardParser2):
-      outfile.write(": {}\n".format(repr(value.cmdspec.pargs)))
+      outfile.write(f": {repr(value.cmdspec.pargs)}\n")
       dump_parsedb(value.funtree, outfile, subindent)
     else:
-      outfile.write(": {}\n".format(type(value)))
+      outfile.write(f": {type(value)}\n")
 
 
 def process_file(config, infile_content, dump=None):
@@ -137,7 +137,7 @@ def process_file(config, infile_content, dump=None):
   tokens = lex.tokenize(infile_content)
   if dump == "lex":
     for token in tokens:
-      outfile.write("{}\n".format(token))
+      outfile.write(f"{token}\n")
     return outfile.getvalue(), True
   first_token = lex.get_first_non_whitespace_token(tokens)
   parse_db = parse.funs.get_parse_db()
@@ -181,13 +181,15 @@ def find_config_file(infile_path):
     head, _ = os.path.split(realpath)
 
   while head:
-    for filename in ['.cmake-format',
-                     '.cmake-format.py',
-                     '.cmake-format.json',
-                     '.cmake-format.yaml',
-                     'cmake-format.py',
-                     'cmake-format.json',
-                     'cmake-format.yaml', ]:
+    for filename in [
+      '.cmake-format',
+      '.cmake-format.py',
+      '.cmake-format.json',
+      '.cmake-format.yaml',
+      'cmake-format.py',
+      'cmake-format.json',
+      'cmake-format.yaml',
+    ]:
       configpath = os.path.join(head, filename)
       if os.path.exists(configpath):
         return configpath
@@ -203,6 +205,7 @@ def load_yaml(config_file):
   Attempt to load yaml configuration from an opened file
   """
   import yaml
+
   try:
     from yaml import CLoader as Loader
   except ImportError:
@@ -215,7 +218,7 @@ def load_yaml(config_file):
 
 def exec_pyconfig(configfile_path):
   _global = config_util.ExecGlobal(configfile_path)
-  with open(configfile_path, 'r', encoding='utf-8') as infile:
+  with open(configfile_path, encoding='utf-8') as infile:
     # pylint: disable=exec-used
     exec(infile.read(), _global)
   _global.pop("__builtins__", None)
@@ -230,24 +233,25 @@ def try_get_configdict(configfile_path):
   sentinel to indicate the file format?
   """
   try:
-    with open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, encoding='utf-8') as config_file:
       return json.load(config_file)
-  except:  # pylint: disable=bare-except
+  except Exception:
     pass
 
   try:
-    with open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, encoding='utf-8') as config_file:
       return load_yaml(config_file)
-  except:  # pylint: disable=bare-except
+  except Exception:
     pass
 
   try:
     return exec_pyconfig(configfile_path)
-  except:  # pylint: disable=bare-except
+  except Exception:
     pass
 
-  raise RuntimeError("Failed to parse {} as any of yaml, json, or python"
-                     .format(configfile_path))
+  raise RuntimeError(
+    f"Failed to parse {configfile_path} as any of yaml, json, or python"
+  )
 
 
 def get_one_config_dict(configfile_path):
@@ -258,40 +262,35 @@ def get_one_config_dict(configfile_path):
   """
   if not os.path.exists(configfile_path):
     raise common.UserError(
-        "Desired config file does not exist: {}".format(configfile_path))
+      f"Desired config file does not exist: {configfile_path}"
+    )
 
   if configfile_path.endswith('.json'):
     # NOTE(josh): an empty file is not valid JSON, but we don't need to be as
     # pedantic
     if os.stat(configfile_path).st_size == 0:
       return {}
-    with open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, encoding='utf-8') as config_file:
       try:
         return json.load(config_file)
       except ValueError as ex:
-        message = (
-            "Failed to parse json config file {}: {}"
-            .format(configfile_path, ex))
-        raise common.UserError(message)
+        message = f"Failed to parse json config file {configfile_path}: {ex}"
+        raise common.UserError(message) from ex
 
   if configfile_path.endswith('.yaml'):
-    with open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, encoding='utf-8') as config_file:
       try:
         return load_yaml(config_file)
       except ValueError as ex:
-        message = (
-            "Failed to parse yaml config file {}: {}"
-            .format(configfile_path, ex))
-        raise common.UserError(message)
+        message = f"Failed to parse yaml config file {configfile_path}: {ex}"
+        raise common.UserError(message) from ex
 
   if configfile_path.endswith('.py'):
     try:
       return exec_pyconfig(configfile_path)
     except Exception as ex:
-      message = (
-          "Failed to parse python config file {}: {}"
-          .format(configfile_path, ex))
-      raise common.UserError(message)
+      message = f"Failed to parse python config file {configfile_path}: {ex}"
+      raise common.UserError(message) from ex
 
   return try_get_configdict(configfile_path)
 
@@ -307,7 +306,8 @@ def get_configdict(configfile_paths):
     for include_path in increment_dict.pop("include", []):
       if not os.path.isabs(include_path):
         include_path = os.path.join(
-            os.path.dirname(configfile_path), include_path)
+          os.path.dirname(configfile_path), include_path
+        )
       include_queue.append(include_path)
     map_merge(config_dict, increment_dict)
   return config_dict
@@ -328,8 +328,10 @@ def map_merge(output_map, increment_map):
         map_merge(existing_value, increment_value)
       else:
         logger.warning(
-            "Cannot merge config %s of type %s into a dictionary",
-            key, type(increment_value))
+          "Cannot merge config %s of type %s into a dictionary",
+          key,
+          type(increment_value),
+        )
       continue
 
     output_map[key] = increment_value
@@ -380,15 +382,21 @@ def dump_config(args, config_dict, outfile):
 
   if outfmt == 'yaml':
     import yaml
+
     yaml_register_odict(yaml.SafeDumper)
     yaml_register_odict(yaml.Dumper)
-    yaml.dump(cfg.as_odict(args.with_help, args.with_defaults),
-              outfile, indent=2,
-              default_flow_style=False, sort_keys=False)
+    yaml.dump(
+      cfg.as_odict(args.with_help, args.with_defaults),
+      outfile,
+      indent=2,
+      default_flow_style=False,
+      sort_keys=False,
+    )
     return
   if outfmt == 'json':
-    json.dump(cfg.as_odict(args.with_help, args.with_defaults),
-              outfile, indent=2)
+    json.dump(
+      cfg.as_odict(args.with_help, args.with_defaults), outfile, indent=2
+    )
     outfile.write('\n')
     return
 
@@ -415,45 +423,68 @@ def setup_argparser(argparser):
   Add argparse options to the parser.
   """
   argparser.register('action', 'extend', ExtendAction)
-  argparser.add_argument('-v', '--version', action='version',
-                         version=cmakelang.__version__)
   argparser.add_argument(
-      '-l', '--log-level', default="info",
-      choices=["error", "warning", "info", "debug"])
-
-  mutex = argparser.add_mutually_exclusive_group()
-  mutex.add_argument('--dump-config', choices=['yaml', 'json', 'python'],
-                     default=None, const='python', nargs='?',
-                     help='If specified, print the default configuration to '
-                          'stdout and exit')
-  mutex.add_argument(
-      '--dump', choices=['lex', 'parse', 'parsedb', 'layout', 'markup'],
-      default=None)
-
-  argparser.add_argument(
-      "--no-help", action="store_false", dest="with_help",
-      help="When used with --dump-config, will omit helptext comments in the"
-           " output"
+    '-v', '--version', action='version', version=cmakelang.__version__
   )
   argparser.add_argument(
-      "--no-default", action="store_false", dest="with_defaults",
-      help="When used with --dump-config, will omit any unmodified "
-           "configuration value."
+    '-l',
+    '--log-level',
+    default="info",
+    choices=["error", "warning", "info", "debug"],
+  )
+
+  mutex = argparser.add_mutually_exclusive_group()
+  mutex.add_argument(
+    '--dump-config',
+    choices=['yaml', 'json', 'python'],
+    default=None,
+    const='python',
+    nargs='?',
+    help='If specified, print the default configuration to stdout and exit',
+  )
+  mutex.add_argument(
+    '--dump',
+    choices=['lex', 'parse', 'parsedb', 'layout', 'markup'],
+    default=None,
+  )
+
+  argparser.add_argument(
+    "--no-help",
+    action="store_false",
+    dest="with_help",
+    help="When used with --dump-config, will omit helptext comments in the"
+    " output",
+  )
+  argparser.add_argument(
+    "--no-default",
+    action="store_false",
+    dest="with_defaults",
+    help="When used with --dump-config, will omit any unmodified "
+    "configuration value.",
   )
 
   mutex = argparser.add_mutually_exclusive_group()
   mutex.add_argument('-i', '--in-place', action='store_true')
   mutex.add_argument(
-      '--check', action='store_true',
-      help="Exit with status code 0 if formatting would not change file "
-           "contents, or status code 1 if it would")
-  mutex.add_argument('-o', '--outfile-path', default=None,
-                     help='Where to write the formatted file. '
-                          'Default is stdout.')
+    '--check',
+    action='store_true',
+    help="Exit with status code 0 if formatting would not change file "
+    "contents, or status code 1 if it would",
+  )
+  mutex.add_argument(
+    '-o',
+    '--outfile-path',
+    default=None,
+    help='Where to write the formatted file. Default is stdout.',
+  )
 
   argparser.add_argument(
-      '-c', '--config-files', nargs='+', action='extend',
-      help='path to configuration file(s)')
+    '-c',
+    '--config-files',
+    nargs='+',
+    action='extend',
+    help='path to configuration file(s)',
+  )
   argparser.add_argument('infilepaths', nargs='*')
 
   configuration.Configuration().add_to_argparser(argparser)
@@ -461,9 +492,9 @@ def setup_argparser(argparser):
 
 def get_argdict(args):
   """Return a dictionary representation of the argparser `namespace` object
-     returned from parse_args(). The returned dictionary will be suitable
-     as a configuration kwargs dict. Any command line options that aren't
-     configuration options are removed."""
+  returned from parse_args(). The returned dictionary will be suitable
+  as a configuration kwargs dict. Any command line options that aren't
+  configuration options are removed."""
   out = {}
   for key, value in vars(args).items():
     if key.startswith("_"):
@@ -507,25 +538,25 @@ def onefile_main(infile_path, args, argparse_dict):
     return
 
   if infile_path == '-':
-    infile = open(os.dup(sys.stdin.fileno()),
-                     mode='r', encoding=cfg.encode.input_encoding, newline='')
-  else:
     infile = open(
-        infile_path, 'r', encoding=cfg.encode.input_encoding, newline='')
+      os.dup(sys.stdin.fileno()), encoding=cfg.encode.input_encoding, newline=''
+    )
+  else:
+    infile = open(infile_path, encoding=cfg.encode.input_encoding, newline='')
   with infile:
     intext = infile.read()
 
   try:
     outtext, reflow_valid = process_file(cfg, intext, args.dump)
     if cfg.format.require_valid_layout and not reflow_valid:
-      raise common.FormatError("Failed to format {}".format(infile_path))
-  except:
+      raise common.FormatError(f"Failed to format {infile_path}")
+  except Exception:
     logger.warning('While processing %s', infile_path)
     raise
 
   if args.check:
     if intext != outtext:
-      raise common.FormatError("Check failed: {}".format(infile_path))
+      raise common.FormatError(f"Check failed: {infile_path}")
     return
 
   if args.in_place:
@@ -534,18 +565,22 @@ def onefile_main(infile_path, args, argparse_dict):
       return
     tempfile_path = infile_path + ".cmf-temp"
     outfile = open(
-        tempfile_path, 'w', encoding=cfg.encode.output_encoding, newline='')
+      tempfile_path, 'w', encoding=cfg.encode.output_encoding, newline=''
+    )
   else:
     if args.outfile_path == '-':
       # NOTE: reopen stdout's file descriptor so the configured output
       # encoding and newline handling apply.
       outfile = open(
-          os.dup(sys.stdout.fileno()),
-          mode='w', encoding=cfg.encode.output_encoding, newline='')
+        os.dup(sys.stdout.fileno()),
+        mode='w',
+        encoding=cfg.encode.output_encoding,
+        newline='',
+      )
     else:
       outfile = open(
-          args.outfile_path, 'w', encoding=cfg.encode.output_encoding,
-          newline='')
+        args.outfile_path, 'w', encoding=cfg.encode.output_encoding, newline=''
+      )
 
   with outfile:
     outfile.write(outtext)
@@ -559,13 +594,15 @@ def inner_main():
   """Parse arguments, open files, start work."""
 
   arg_parser = argparse.ArgumentParser(
-      description=__doc__,
-      formatter_class=argparse.RawDescriptionHelpFormatter,
-      usage=USAGE_STRING)
+    description=__doc__,
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    usage=USAGE_STRING,
+  )
 
   setup_argparser(arg_parser)
   try:
     import argcomplete
+
     argcomplete.autocomplete(arg_parser)
   except ImportError:
     pass
@@ -578,24 +615,28 @@ def inner_main():
     sys.exit(0)
 
   if args.dump_config or args.dump:
-    assert not args.in_place, \
-        ("-i/--in-place not allowed when dumping")
+    assert not args.in_place, "-i/--in-place not allowed when dumping"
 
-  assert args.in_place is False or args.outfile_path is None, \
-      "if inplace is specified than outfile is invalid"
-  assert (len(args.infilepaths) == 1
-          or (args.in_place is True or args.outfile_path is None)), \
-      ("if more than one input file is specified, then formatting must be done"
-       " in-place or written to stdout")
+  assert args.in_place is False or args.outfile_path is None, (
+    "if inplace is specified than outfile is invalid"
+  )
+  assert len(args.infilepaths) == 1 or (
+    args.in_place is True or args.outfile_path is None
+  ), (
+    "if more than one input file is specified, then formatting must be done"
+    " in-place or written to stdout"
+  )
 
   if args.outfile_path is None:
     args.outfile_path = '-'
 
   if '-' in args.infilepaths:
-    assert len(args.infilepaths) == 1, \
-        "You cannot mix stdin as an input with other input files"
-    assert args.outfile_path == '-', \
-        "If stdin is the input file, then stdout must be the output file"
+    assert len(args.infilepaths) == 1, (
+      "You cannot mix stdin as an input with other input files"
+    )
+    assert args.outfile_path == '-', (
+      "If stdin is the input file, then stdout must be the output file"
+    )
 
   argparse_dict = get_argdict(args)
 
@@ -614,9 +655,7 @@ def main():
   # set up main logger, which logs everything. We'll leave this one logging
   # to the console
   format_str = '%(levelname)-4s %(filename)s:%(lineno)-3s: %(message)s'
-  logging.basicConfig(level=logging.INFO,
-                      format=format_str,
-                      filemode='w')
+  logging.basicConfig(level=logging.INFO, format=format_str, filemode='w')
 
   try:
     return inner_main()
@@ -626,10 +665,11 @@ def main():
   except common.InternalError as ex:
     logger.exception(ex.msg)
     return 1
-  except AssertionError as ex:
+  except AssertionError:
     logger.exception(
-        "An internal error occured. Please consider filing a bug report at "
-        "github.com/cheshirekow/cmakelang/issues")
+      "An internal error occured. Please consider filing a bug report at "
+      "github.com/cheshirekow/cmakelang/issues"
+    )
     return 1
 
 

@@ -1,4 +1,3 @@
-
 import re
 
 from cmakelang import common
@@ -53,7 +52,7 @@ class SourceLocation(tuple):
     return self[2]
 
   def __repr__(self):
-    return '{}:{}'.format(self.line, self.col)
+    return f'{self.line}:{self.col}'
 
 
 class Token:
@@ -85,10 +84,9 @@ class Token:
 
   def __repr__(self):
     """A string representation of this token."""
-    return ("Token(type={0}, "
-            "content={1}, "
-            "line={2}, "
-            "col={3})").format(self.type.name, repr(self.spelling), *self.begin)
+    return ("Token(type={}, content={}, line={}, col={})").format(
+      self.type.name, repr(self.spelling), *self.begin
+    )
 
 
 def tokenize(contents):
@@ -100,65 +98,82 @@ def tokenize(contents):
   # https://cmake.org/cmake/help/v3.0/manual/
   #     cmake-language.7.html#grammar-token-unquoted_legacy
   legacy_pattern = "({})+".format(
-      "|".join([
-          # Make-style variable like $(MAKE)
-          r'(\$\([^\$\(\)]+\))',
-          # Quoted-substring
-          r'("[^"\\]*(?:\\.[^"\\]*)*")',
-          # Any element except whitespace or one of '()#"\'
-          r'([^\s\(\)#"\\])',
-          # Escape sequences
-          # https://cmake.org/cmake/help/v3.0/manual/
-          #   cmake-language.7.html#grammar-token-escape_sequence
-          r'(\\[\(\)#" \\\$@^trn;])'
-      ])
+    "|".join(
+      [
+        # Make-style variable like $(MAKE)
+        r'(\$\([^\$\(\)]+\))',
+        # Quoted-substring
+        r'("[^"\\]*(?:\\.[^"\\]*)*")',
+        # Any element except whitespace or one of '()#"\'
+        r'([^\s\(\)#"\\])',
+        # Escape sequences
+        # https://cmake.org/cmake/help/v3.0/manual/
+        #   cmake-language.7.html#grammar-token-escape_sequence
+        r'(\\[\(\)#" \\\$@^trn;])',
+      ]
+    )
   )
 
   # https://cmake.org/cmake/help/v3.0/manual/
   #     cmake-language.7.html#unquoted-argument
   unquoted_pattern = "({})+".format(
-      "|".join([
-          # Any element except whitespace or one of '()#"\'
-          r'([^\s\(\)#"\\])',
-          # Escape sequences
-          # https://cmake.org/cmake/help/v3.0/manual/
-          #   cmake-language.7.html#grammar-token-escape_sequence
-          r'(\\[\(\)#" \\\$@^trn;])'
-      ])
+    "|".join(
+      [
+        # Any element except whitespace or one of '()#"\'
+        r'([^\s\(\)#"\\])',
+        # Escape sequences
+        # https://cmake.org/cmake/help/v3.0/manual/
+        #   cmake-language.7.html#grammar-token-escape_sequence
+        r'(\\[\(\)#" \\\$@^trn;])',
+      ]
+    )
   )
 
   # Regexes are in priority order. Changing the order may alter the
   # behavior of the lexer
-  scanner = common.Scanner([
+  scanner = common.Scanner(
+    [
       # double quoted string
       # NOTE(josh): regex borrowed from
       # https://stackoverflow.com/a/37379449/141023
-      (r'(?<![^\s\(])"[^"\\]*(?:\\.[^"\\]*)*"(?![^\s\)])',
-       lambda s, t: (TokenType.QUOTED_LITERAL, t)),
+      (
+        r'(?<![^\s\(])"[^"\\]*(?:\\.[^"\\]*)*"(?![^\s\)])',
+        lambda s, t: (TokenType.QUOTED_LITERAL, t),
+      ),
       # single quoted string
-      (r"(?<![^\s\(])'[^'\\]*(?:\\.[^'\\]*)*'(?![^\s\)])",
-       lambda s, t: (TokenType.QUOTED_LITERAL, t)),
+      (
+        r"(?<![^\s\(])'[^'\\]*(?:\\.[^'\\]*)*'(?![^\s\)])",
+        lambda s, t: (TokenType.QUOTED_LITERAL, t),
+      ),
       # bracket argument
-      (r"(?<![^\s\(])\[(=*)\[.*?\]\1\](?![^\s\)])",
-       lambda s, t: (TokenType.BRACKET_ARGUMENT, t)),
-      (r"(?<![^\s\(])-?[0-9]+(?![^\s\)\(])",
-       lambda s, t: (TokenType.NUMBER, t)),
+      (
+        r"(?<![^\s\(])\[(=*)\[.*?\]\1\](?![^\s\)])",
+        lambda s, t: (TokenType.BRACKET_ARGUMENT, t),
+      ),
+      (
+        r"(?<![^\s\(])-?[0-9]+(?![^\s\)\(])",
+        lambda s, t: (TokenType.NUMBER, t),
+      ),
       # Either a valid function name or variable name.
-      (r"(?<![^\s\(])[a-zA-z_][a-zA-Z0-9_]*(?![^\s\)\(])",
-       lambda s, t: (TokenType.WORD, t)),
+      (
+        r"(?<![^\s\(])[a-zA-z_][a-zA-Z0-9_]*(?![^\s\)\(])",
+        lambda s, t: (TokenType.WORD, t),
+      ),
       # A configure_file replacement @<word>@
       # Either a valid function name or variable name.
-      (r"(?<![^\s\(])@[a-zA-z_][a-zA-Z0-9_]*@(?![^\s\)\(])",
-       lambda s, t: (TokenType.ATWORD, t)),
+      (
+        r"(?<![^\s\(])@[a-zA-z_][a-zA-Z0-9_]*@(?![^\s\)\(])",
+        lambda s, t: (TokenType.ATWORD, t),
+      ),
       # A variable dereference ${<word>}
-      (r"(?<![^\s\(])\${[a-zA-z_][a-zA-Z0-9_]*}(?![^\s\)])",
-       lambda s, t: (TokenType.DEREF, t)),
+      (
+        r"(?<![^\s\(])\${[a-zA-z_][a-zA-Z0-9_]*}(?![^\s\)])",
+        lambda s, t: (TokenType.DEREF, t),
+      ),
       # unquoted_legacy
-      (legacy_pattern,
-       lambda s, t: (TokenType.UNQUOTED_LITERAL, t)),
+      (legacy_pattern, lambda s, t: (TokenType.UNQUOTED_LITERAL, t)),
       # unquoted_element+
-      (unquoted_pattern,
-       lambda s, t: (TokenType.UNQUOTED_LITERAL, t)),
+      (unquoted_pattern, lambda s, t: (TokenType.UNQUOTED_LITERAL, t)),
       (r"\(", lambda s, t: (TokenType.LEFT_PAREN, t)),
       (r"\)", lambda s, t: (TokenType.RIGHT_PAREN, t)),
       # NOTE(josh): bare carriage returns are very unlikely to be used but
@@ -169,27 +184,38 @@ def tokenize(contents):
       # NOTE(josh): don't match '\s' here or we'll miss some newline tokens
       # TODO(josh): should we match unicode whitespace too?
       (r"[ \t\f\v]+", lambda s, t: (TokenType.WHITESPACE, t)),
-      (r"#\s*(cmake-format|cmf): off[^\n]*",
-       lambda s, t: (TokenType.FORMAT_OFF, t)),
-      (r"#\s*(cmake-format|cmf): on[^\n]*",
-       lambda s, t: (TokenType.FORMAT_ON, t)),
+      (
+        r"#\s*(cmake-format|cmf): off[^\n]*",
+        lambda s, t: (TokenType.FORMAT_OFF, t),
+      ),
+      (
+        r"#\s*(cmake-format|cmf): on[^\n]*",
+        lambda s, t: (TokenType.FORMAT_ON, t),
+      ),
       # bracket comment
       (r"#\[(=*)\[.*?\]\1\]", lambda s, t: (TokenType.BRACKET_COMMENT, t)),
       # line comment
       (r"#[^\n]*", lambda s, t: (TokenType.COMMENT, t)),
       # Catch-all for literals which are compound statements.
-      (r"([^\s\(\)]+|[^\s\(]*[^\)]|[^\(][^\s\)]*)",
-       lambda s, t: (TokenType.UNQUOTED_LITERAL, t)),
-  ], re.DOTALL)
+      (
+        r"([^\s\(\)]+|[^\s\(]*[^\)]|[^\(][^\s\)]*)",
+        lambda s, t: (TokenType.UNQUOTED_LITERAL, t),
+      ),
+    ],
+    re.DOTALL,
+  )
 
   tokens_return = []
   if contents.startswith("\ufeff"):
     tokens_return = [
-        Token(tok_type=TokenType.BYTEORDER_MARK,
-              spelling=contents[0],
-              index=-1,
-              begin=SourceLocation((0, 0, 0)),
-              end=SourceLocation((0, 0, 0)))]
+      Token(
+        tok_type=TokenType.BYTEORDER_MARK,
+        spelling=contents[0],
+        index=-1,
+        begin=SourceLocation((0, 0, 0)),
+        end=SourceLocation((0, 0, 0)),
+      )
+    ]
     contents = contents[1:]
 
   tokens, remainder = scanner.scan(contents)
@@ -214,16 +240,20 @@ def tokenize(contents):
       col += len(spelling)
 
     offset += len(bytearray(spelling, 'utf-8'))
-    tokens_return.append(Token(tok_type=tok_type,
-                               spelling=spelling,
-                               index=tok_index,
-                               begin=begin,
-                               end=SourceLocation((lineno, col, offset))))
+    tokens_return.append(
+      Token(
+        tok_type=tok_type,
+        spelling=spelling,
+        index=tok_index,
+        begin=begin,
+        end=SourceLocation((lineno, col, offset)),
+      )
+    )
 
   if remainder:
     raise common.UserError(
-        "Lexer Error: failed to tokenize input starting at: {}:{} with:\n {}"
-        .format(lineno, col, remainder[:-20]))
+      f"Lexer Error: failed to tokenize input starting at: {lineno}:{col} with:\n {remainder[:-20]}"
+    )
 
   return tokens_return
 
@@ -231,10 +261,12 @@ def tokenize(contents):
 def parse_bracket_argument(text):
   regex = re.compile(r'^\[(=*)\[(.*)\]\1\]$', re.DOTALL)
   match = regex.match(text)
-  assert match, "Failed to match bracket argument pattern in {}".format(text)
-  return ('[' + match.group(1) + '[',
-          match.group(2),
-          ']' + match.group(1) + ']')
+  assert match, f"Failed to match bracket argument pattern in {text}"
+  return (
+    '[' + match.group(1) + '[',
+    match.group(2),
+    ']' + match.group(1) + ']',
+  )
 
 
 def parse_bracket_comment(text):

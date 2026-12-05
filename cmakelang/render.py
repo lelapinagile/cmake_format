@@ -3,7 +3,6 @@ Parse cmake listfiles and emit an html file containing semantic and
 syntactic annotations.
 """
 
-
 import io
 import logging
 import os
@@ -19,12 +18,12 @@ def dump_html(node, outfile):
   """
 
   if isinstance(node, TreeNode):
-    outfile.write('<span class="cmf-{}">'.format(node.node_type.name))
+    outfile.write(f'<span class="cmf-{node.node_type.name}">')
     for child in node.children:
       dump_html(child, outfile)
     outfile.write('</span>')
   elif isinstance(node, lex.Token):
-    outfile.write('<span class="cmf-{}">'.format(node.type.name))
+    outfile.write(f'<span class="cmf-{node.type.name}">')
     outfile.write(node.spelling)
     outfile.write('</span>')
 
@@ -47,20 +46,21 @@ def get_html(node, fullpage=False):
     import jinja2
   except ImportError:
     logging.error(
-        "Cannot import jinja. Please install jinja in your python environment"
-        " to use the fullpage html renderer")
+      "Cannot import jinja. Please install jinja in your python environment"
+      " to use the fullpage html renderer"
+    )
     return None
 
   thisdir = os.path.realpath(os.path.dirname(__file__))
   tpldir = os.path.join(thisdir, "templates")
   env = jinja2.Environment(
-      loader=jinja2.FileSystemLoader(tpldir),
-      autoescape=jinja2.select_autoescape(["html"])
+    loader=jinja2.FileSystemLoader(tpldir),
+    autoescape=jinja2.select_autoescape(["html"]),
   )
 
   stylesheet_path = os.path.join(tpldir, "style.css")
 
-  with open(stylesheet_path, "r", encoding="utf-8") as infile:
+  with open(stylesheet_path, encoding="utf-8") as infile:
     tpl_kwargs["stylesheet"] = infile.read()
 
   template = env.get_template("layout.html.tpl")

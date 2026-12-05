@@ -90,8 +90,8 @@ def process_defn_body(body, out):
   assert isinstance(body, BodyNode)
   variables = {}
   for child in find_statements_in_subtree(
-      body, ["list", "cmake_parse_arguments", "set"]):
-
+    body, ["list", "cmake_parse_arguments", "set"]
+  ):
     if isinstance(child, StatementNode):
       if child.get_funname() == "set":
         process_set_statement(child.argtree, variables)
@@ -105,18 +105,21 @@ def process_defn_body(body, out):
         pargs = child.argtree.get_tokens(kind="semantic")
         pargs.pop(0)
         kwvargs = replace_varrefs(
-            pargs.pop(0).spelling.strip('"'), variables).split(";")
+          pargs.pop(0).spelling.strip('"'), variables
+        ).split(";")
         onevargs = replace_varrefs(
-            pargs.pop(0).spelling.strip('"'), variables).split(";")
+          pargs.pop(0).spelling.strip('"'), variables
+        ).split(";")
         multivargs = replace_varrefs(
-            pargs.pop(0).spelling.strip('"'), variables).split(";")
+          pargs.pop(0).spelling.strip('"'), variables
+        ).split(";")
 
         pargs = out["pargs"]
         nargs = pargs["nargs"]
         if nargs == 0:
           pargs["nargs"] = "*"
         else:
-          pargs["nargs"] = "{}+".format(nargs)
+          pargs["nargs"] = f"{nargs}+"
 
         pargs["flags"] = flags = []
         for flag in kwvargs:
@@ -148,14 +151,12 @@ def process_defn(statement):
   fnname = canonical_spelling.lower()
   argnames = [token.spelling.lower() for token in semantic_tokens[1:]]
 
-  out = {
-      "pargs": {
-          "nargs": len(argnames)
-      }
-  }
+  out = {"pargs": {"nargs": len(argnames)}}
 
-  if (canonical_spelling.lower() != canonical_spelling and
-      canonical_spelling.upper() != canonical_spelling):
+  if (
+    canonical_spelling.lower() != canonical_spelling
+    and canonical_spelling.upper() != canonical_spelling
+  ):
     # mixed case
     out["spelling"] = canonical_spelling
 
@@ -169,7 +170,8 @@ def process_tree(parse_tree):
   """
   out = collections.OrderedDict()
   for statement in find_statements_in_subtree(
-      parse_tree, ("function", "macro")):
+    parse_tree, ("function", "macro")
+  ):
     fnname, spec = process_defn(statement)
     if fnname.startswith("_"):
       continue
@@ -197,17 +199,27 @@ def process_file(config, infile_content):
 
 
 def setup_argparse(argparser):
-  argparser.add_argument('-v', '--version', action='version',
-                         version=cmakelang.__version__)
   argparser.add_argument(
-      '-l', '--log-level', default="info",
-      choices=["error", "warning", "info", "debug"])
+    '-v', '--version', action='version', version=cmakelang.__version__
+  )
   argparser.add_argument(
-      '-o', '--outfile-path', default=None,
-      help='Write results to this file. Default is stdout.')
+    '-l',
+    '--log-level',
+    default="info",
+    choices=["error", "warning", "info", "debug"],
+  )
   argparser.add_argument(
-      '-f', '--output-format', default="python",
-      choices=["json", "yaml", "python"])
+    '-o',
+    '--outfile-path',
+    default=None,
+    help='Write results to this file. Default is stdout.',
+  )
+  argparser.add_argument(
+    '-f',
+    '--output-format',
+    default="python",
+    choices=["json", "yaml", "python"],
+  )
   argparser.add_argument('infilepaths', nargs='*')
 
 
@@ -221,17 +233,19 @@ def main():
   logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
   argparser = argparse.ArgumentParser(
-      description=__doc__,
-      formatter_class=argparse.RawDescriptionHelpFormatter,
-      usage=USAGE_STRING)
+    description=__doc__,
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    usage=USAGE_STRING,
+  )
 
   setup_argparse(argparser)
   args = argparser.parse_args()
   logging.getLogger().setLevel(getattr(logging, args.log_level.upper()))
 
   if '-' in args.infilepaths:
-    assert len(args.infilepaths) == 1, \
-        "You cannot mix stdin as an input with other input files"
+    assert len(args.infilepaths) == 1, (
+      "You cannot mix stdin as an input with other input files"
+    )
 
   if args.outfile_path is None:
     args.outfile_path = '-'
@@ -249,9 +263,8 @@ def main():
       infile_path = os.dup(sys.stdin.fileno())
 
     try:
-      infile = open(
-          infile_path, mode='r', encoding=cfg.encode.input_encoding, newline='')
-    except (IOError, OSError):
+      infile = open(infile_path, encoding=cfg.encode.input_encoding, newline='')
+    except OSError:
       logger.error("Failed to open %s for read", infile_path)
       returncode = 1
 
@@ -260,7 +273,8 @@ def main():
         intext = infile.read()
     except UnicodeDecodeError:
       logger.error(
-          "Unable to read %s as %s", infile_path, cfg.encode.input_encoding)
+        "Unable to read %s as %s", infile_path, cfg.encode.input_encoding
+      )
 
     try:
       parse_tree = process_file(cfg, intext)
@@ -275,16 +289,17 @@ def main():
     json.dump(outdict, outfile, indent=2)
   elif args.output_format == "yaml":
     import yaml
+
     __main__.yaml_register_odict(yaml.SafeDumper)
     __main__.yaml_register_odict(yaml.Dumper)
-    yaml.dump(outdict,
-              outfile, indent=2,
-              default_flow_style=False, sort_keys=False)
+    yaml.dump(
+      outdict, outfile, indent=2, default_flow_style=False, sort_keys=False
+    )
   elif args.output_format == "python":
     ppr = pprint.PrettyPrinter(indent=2, width=80)
     outfile.write(ppr.pformat(dict(outdict)))
   else:
-    logger.error("Unrecognized output format {}".format(args.output_format))
+    logger.error(f"Unrecognized output format {args.output_format}")
   outfile.write("\n")
   outfile.close()
   return returncode

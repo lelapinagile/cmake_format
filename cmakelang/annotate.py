@@ -73,7 +73,7 @@ def annotate_file(config, infile, outfile, outfmt=None):
       outfile.write("\n")
     return
 
-  raise ValueError("Invalid output format: {}".format(outfmt))
+  raise ValueError(f"Invalid output format: {outfmt}")
 
 
 USAGE_STRING = """
@@ -89,18 +89,27 @@ def setup_argparser(arg_parser):
   """
   Add argparse options to the parser.
   """
-  arg_parser.add_argument('-v', '--version', action='version',
-                          version=cmakelang.__version__)
   arg_parser.add_argument(
-      "-f", "--format", choices=["page", "stub", "iframe"], default="stub",
-      help="whether to output a standalone `page` complete with <html></html> "
-           "tags, or just the annotated content")
+    '-v', '--version', action='version', version=cmakelang.__version__
+  )
+  arg_parser.add_argument(
+    "-f",
+    "--format",
+    choices=["page", "stub", "iframe"],
+    default="stub",
+    help="whether to output a standalone `page` complete with <html></html> "
+    "tags, or just the annotated content",
+  )
 
-  arg_parser.add_argument('-o', '--outfile-path', default=None,
-                          help='Where to write the formatted file. '
-                               'Default is stdout.')
-  arg_parser.add_argument('-c', '--config-file',
-                          help='path to configuration file')
+  arg_parser.add_argument(
+    '-o',
+    '--outfile-path',
+    default=None,
+    help='Where to write the formatted file. Default is stdout.',
+  )
+  arg_parser.add_argument(
+    '-c', '--config-file', help='path to configuration file'
+  )
   arg_parser.add_argument('infilepaths', nargs='*')
 
 
@@ -111,25 +120,28 @@ def main():
   # to the console
   logging.basicConfig(level=logging.INFO)
   arg_parser = argparse.ArgumentParser(
-      description=__doc__,
-      formatter_class=argparse.RawDescriptionHelpFormatter,
-      usage=USAGE_STRING)
+    description=__doc__,
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    usage=USAGE_STRING,
+  )
   setup_argparser(arg_parser)
   args = arg_parser.parse_args()
 
-  assert (len(args.infilepaths) == 1
-          or args.outfile_path is None), \
-      ("if more than one input file is specified, then annotates must be "
-       "written to stdout")
+  assert len(args.infilepaths) == 1 or args.outfile_path is None, (
+    "if more than one input file is specified, then annotates must be "
+    "written to stdout"
+  )
 
   if args.outfile_path is None:
     args.outfile_path = '-'
 
   if '-' in args.infilepaths:
-    assert len(args.infilepaths) == 1, \
-        "You cannot mix stdin as an input with other input files"
-    assert args.outfile_path == '-', \
-        "If stdin is the input file, then stdout must be the output file"
+    assert len(args.infilepaths) == 1, (
+      "You cannot mix stdin as an input with other input files"
+    )
+    assert args.outfile_path == '-', (
+      "If stdin is the input file, then stdout must be the output file"
+    )
 
   argdict = __main__.get_argdict(args)
   output_format = argdict.pop("format")
@@ -148,25 +160,30 @@ def main():
       # NOTE: reopen stdout's file descriptor so the configured output
       # encoding and newline handling apply.
       outfile = open(
-          os.dup(sys.stdout.fileno()),
-          mode='w', encoding=cfg.encode.output_encoding, newline='')
+        os.dup(sys.stdout.fileno()),
+        mode='w',
+        encoding=cfg.encode.output_encoding,
+        newline='',
+      )
     else:
       outfile = open(
-          args.outfile_path, 'w', encoding=cfg.encode.output_encoding,
-          newline='')
+        args.outfile_path, 'w', encoding=cfg.encode.output_encoding, newline=''
+      )
 
     if infile_path == '-':
       infile = open(
-          os.dup(sys.stdin.fileno()),
-          mode='r', encoding=cfg.encode.input_encoding, newline='')
+        os.dup(sys.stdin.fileno()),
+        encoding=cfg.encode.input_encoding,
+        newline='',
+      )
     else:
-      infile = open(infile_path, 'r', encoding=cfg.encode.input_encoding)
+      infile = open(infile_path, encoding=cfg.encode.input_encoding)
 
     try:
       with infile:
         annotate_file(cfg, infile, outfile, output_format)
     except:
-      sys.stderr.write('While processing {}\n'.format(infile_path))
+      sys.stderr.write(f'While processing {infile_path}\n')
       raise
     finally:
       outfile.close()

@@ -1,4 +1,3 @@
-
 import re
 
 
@@ -7,6 +6,7 @@ class EnumObject:
   Simple enumeration base. Design inspired by clang python bindings
   BaseEnumeration. Subclasses must provide class member _id_map.
   """
+
   _id_map = {}
 
   @classmethod
@@ -15,8 +15,7 @@ class EnumObject:
 
     # If there is already an object with this value then raise an exception
     if value in cls._id_map:
-      raise ValueError('{0} value {1} already loaded'.format(
-          cls.__name__, value))
+      raise ValueError(f'{cls.__name__} value {value} already loaded')
 
     cls._id_map[value] = obj
 
@@ -25,7 +24,7 @@ class EnumObject:
     if qid in cls._id_map:
       return cls._id_map[qid]
 
-    raise ValueError("{} is not a valid {} value".format(qid, cls.__name__))
+    raise ValueError(f"{qid} is not a valid {cls.__name__} value")
 
   @classmethod
   def assign_names(cls):
@@ -39,7 +38,7 @@ class EnumObject:
       obj = getattr(cls, name)
       if isinstance(obj, cls):
         return obj
-    raise ValueError("{} is not a valid {} enum".format(name, cls.__name__))
+    raise ValueError(f"{name} is not a valid {cls.__name__} enum")
 
   @classmethod
   def get(cls, name, default=None):
@@ -48,7 +47,7 @@ class EnumObject:
       if isinstance(obj, cls):
         return obj
 
-      raise ValueError("{} is not a valid {} enum".format(name, cls.__name__))
+      raise ValueError(f"{name} is not a valid {cls.__name__} enum")
     return default
 
   def __init__(self, value):
@@ -67,7 +66,7 @@ class EnumObject:
     return self.name
 
   def __repr__(self):
-    return '{}.{}'.format(self.__class__.__name__, self.name)
+    return f'{self.__class__.__name__}.{self.name}'
 
 
 def stable_wrap(wrapper, paragraph_text):
@@ -87,18 +86,19 @@ def stable_wrap(wrapper, paragraph_text):
     prev_text = next_text
     history.append(next_text)
 
-    lines[0] = lines[0][len(wrapper.initial_indent):]
-    lines[1:] = [line[len(wrapper.subsequent_indent):] for line in lines[1:]]
+    lines[0] = lines[0][len(wrapper.initial_indent) :]
+    lines[1:] = [line[len(wrapper.subsequent_indent) :] for line in lines[1:]]
     wrap_text = '\n'.join(lines)
 
-  assert False, ("textwrap failed to converge on:\n\n {}"
-                 .format('\n\n'.join(history)))
+  raise AssertionError(
+    "textwrap failed to converge on:\n\n {}".format('\n\n'.join(history))
+  )
   return []
 
 
 class UserError(Exception):
   """Raised when we encounter a fatal problem with usage: e.g. parse error,
-     config error, input error, etc."""
+  config error, input error, etc."""
 
   def __init__(self, msg=None):
     super().__init__()
@@ -110,7 +110,7 @@ class UserError(Exception):
 
 class InternalError(Exception):
   """Raised when we encounter something we do not expect, indicating a problem
-     with the code itself."""
+  with the code itself."""
 
   def __init__(self, msg=None):
     super().__init__()
@@ -122,7 +122,7 @@ class InternalError(Exception):
 
 class FormatError(Exception):
   """Raised during format or format --check indicating that the program should
-     exit with nonzero status code."""
+  exit with nonzero status code."""
 
   def __init__(self, msg=None):
     super().__init__()
@@ -146,8 +146,9 @@ class Scanner:
   """
 
   def __init__(self, lexicon, flags=0):
-    self.lexicon = [(re.compile(pattern, flags), action)
-                    for pattern, action in lexicon]
+    self.lexicon = [
+      (re.compile(pattern, flags), action) for pattern, action in lexicon
+    ]
     self.match = None
 
   def scan(self, string):
@@ -158,7 +159,7 @@ class Scanner:
     pos = 0
     end = len(string)
     while pos < end:
-      for pattern, action in self.lexicon:
+      for pattern, action in self.lexicon:  # noqa: B007 (used after break)
         match = pattern.match(string, pos)
         if match is not None and match.end() > pos:
           break

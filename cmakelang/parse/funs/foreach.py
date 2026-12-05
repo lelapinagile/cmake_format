@@ -1,21 +1,21 @@
-
 import logging
 
 from cmakelang import lex
 from cmakelang.parse.common import KwargBreaker, NodeType
 from cmakelang.parse.common import TreeNode
 from cmakelang.parse.argument_nodes import (
-    ArgGroupNode,
-    PositionalParser,
-    StandardArgTree,
-    PositionalGroupNode,
-    KeywordGroupNode)
+  ArgGroupNode,
+  PositionalParser,
+  StandardArgTree,
+  PositionalGroupNode,
+  KeywordGroupNode,
+)
 from cmakelang.parse.util import (
-    WHITESPACE_TOKENS,
-    get_normalized_kwarg,
-    get_tag,
-    iter_semantic_tokens,
-    should_break,
+  WHITESPACE_TOKENS,
+  get_normalized_kwarg,
+  get_tag,
+  iter_semantic_tokens,
+  should_break,
 )
 
 logger = logging.getLogger(__name__)
@@ -62,11 +62,12 @@ def parse_foreach_range(ctx, tokens, breakstack):
   """
 
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs=1,
-      kwargs={"RANGE": PositionalParser(3)},
-      flags=[],
-      breakstack=breakstack
+    ctx,
+    tokens,
+    npargs=1,
+    kwargs={"RANGE": PositionalParser(3)},
+    flags=[],
+    breakstack=breakstack,
   )
 
 
@@ -90,10 +91,7 @@ def parse_foreach_in(ctx, tokens, breakstack):
   assert len(tokens) < ntokens
   tree.children.append(pargs)
 
-  kwargs = {
-      "LISTS": PositionalParser("+"),
-      "ITEMS": PositionalParser("+")
-  }
+  kwargs = {"LISTS": PositionalParser("+"), "ITEMS": PositionalParser("+")}
   sub_breakstack = breakstack + [KwargBreaker(list(kwargs.keys()))]
 
   while tokens:
@@ -110,9 +108,8 @@ def parse_foreach_in(ctx, tokens, breakstack):
       continue
 
     # If it's a comment, then add it at the current depth
-    if tokens[0].type in (lex.TokenType.COMMENT,
-                          lex.TokenType.BRACKET_COMMENT):
-      if not get_tag(tokens[0]) in ("sort", "sortable"):
+    if tokens[0].type in (lex.TokenType.COMMENT, lex.TokenType.BRACKET_COMMENT):
+      if get_tag(tokens[0]) not in ("sort", "sortable"):
         child = TreeNode(NodeType.COMMENT)
         tree.children.append(child)
         child.children.append(tokens.pop(0))
@@ -123,10 +120,10 @@ def parse_foreach_in(ctx, tokens, breakstack):
     subparser = kwargs.get(word, None)
     if subparser is not None:
       subtree = KeywordGroupNode.parse(
-          ctx, tokens, word, subparser, sub_breakstack)
+        ctx, tokens, word, subparser, sub_breakstack
+      )
     else:
-      logger.warning(
-          "Unexpected positional argument at %s", tokens[0].location)
+      logger.warning("Unexpected positional argument at %s", tokens[0].location)
       subtree = PositionalGroupNode.parse(ctx, tokens, '+', [], sub_breakstack)
 
     assert len(tokens) < ntokens
@@ -155,16 +152,17 @@ def parse_foreach(ctx, tokens, breakstack):
 
   if second_token is None:
     # All foreach() statements should have at least two arguments
-    logger.warning("Invalid foreach() statement at %s",
-                   tokens[0].get_location())
+    logger.warning(
+      "Invalid foreach() statement at %s", tokens[0].get_location()
+    )
     return StandardArgTree.parse(
-        ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack)
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   descriminator = second_token.spelling.upper()
-  dispatchee = {
-      "RANGE": parse_foreach_range,
-      "IN": parse_foreach_in
-  }.get(descriminator, None)
+  dispatchee = {"RANGE": parse_foreach_range, "IN": parse_foreach_in}.get(
+    descriminator, None
+  )
   if dispatchee is not None:
     return dispatchee(ctx, tokens, breakstack)
 

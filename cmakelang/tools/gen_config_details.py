@@ -2,7 +2,6 @@
 Generate configuration details docpage
 """
 
-
 import argparse
 import io
 import os
@@ -21,12 +20,7 @@ def parse_sourcefile(infile):
 
   out = {}
   stack = [out]
-  sepmap = {
-      "=": 0,
-      "-": 1,
-      "^": 2,
-      "~": 3
-  }
+  sepmap = {"=": 0, "-": 1, "^": 2, "~": 3}
 
   varname = None
   buf = []
@@ -45,7 +39,7 @@ def parse_sourcefile(infile):
         newdict = {}
         parent_idx = sepmap[line[0]]
         stack[parent_idx][title] = newdict
-        stack = stack[:parent_idx + 1]
+        stack = stack[: parent_idx + 1]
         stack.append(newdict)
         next(lineiter)
         next(lineiter)
@@ -85,7 +79,7 @@ def get_command_line(descr):
       pass
   sys.stdout.flush()
   os.dup2(stdout_copy, sys.stdout.fileno())
-  with open(tmppath, "r", encoding="utf-8") as infile:
+  with open(tmppath, encoding="utf-8") as infile:
     content = infile.read()
   os.unlink(tmppath)
   return "\n".join(content.split("\n")[4:])
@@ -129,10 +123,10 @@ def write_outfile(outfile, data, obj, name=None, depth=0, root=None):
     if isinstance(descr, config_util.SubtreeDescriptor):
       subobj = descr.__get__(obj, type(obj))
       write_outfile(
-          outfile, data.get(descr.name, {}), subobj, descr.name, depth + 1,
-          root)
+        outfile, data.get(descr.name, {}), subobj, descr.name, depth + 1, root
+      )
     elif isinstance(descr, config_util.FieldDescriptor):
-      outfile.write(".. _{}:\n\n".format(descr.name))
+      outfile.write(f".. _{descr.name}:\n\n")
       outfile.write(descr.name)
       outfile.write("\n")
       outfile.write("=" * len(descr.name))
@@ -146,7 +140,7 @@ def write_outfile(outfile, data, obj, name=None, depth=0, root=None):
       outfile.write("{}\n{}\n\n".format(heading, "-" * len(heading)))
       outfile.write(".. code::\n\n")
       for line in ppr.pformat(descr.default_value).split("\n"):
-        outfile.write("  {}\n".format(line))
+        outfile.write(f"  {line}\n")
       outfile.write("\n")
 
       if descr.name in data:
@@ -161,7 +155,7 @@ def write_outfile(outfile, data, obj, name=None, depth=0, root=None):
         outfile.write("{}\n{}\n\n".format(heading, "-" * len(heading)))
         outfile.write(".. code:: \n\n")
         for line in cmdline.split("\n"):
-          outfile.write("   {}\n".format(line))
+          outfile.write(f"   {line}\n")
         outfile.write("\n")
 
       config = get_config_example(root, obj, descr)
@@ -170,7 +164,7 @@ def write_outfile(outfile, data, obj, name=None, depth=0, root=None):
         outfile.write("{}\n{}\n\n".format(heading, "-" * len(heading)))
         outfile.write(".. code:: \n\n")
         for line in config.split("\n"):
-          outfile.write("  {}\n".format(line))
+          outfile.write(f"  {line}\n")
         outfile.write("\n")
 
     else:
@@ -182,13 +176,13 @@ def main():
 
   argparser = argparse.ArgumentParser(description=__doc__)
   argparser.add_argument(
-      "--sourcefile",
-      default=os.path.join(rootdir, "cmakelang/doc/configopts.rst"))
-  argparser.add_argument(
-      "outfile", nargs="?", default="-")
+    "--sourcefile",
+    default=os.path.join(rootdir, "cmakelang/doc/configopts.rst"),
+  )
+  argparser.add_argument("outfile", nargs="?", default="-")
   args = argparser.parse_args()
 
-  with open(args.sourcefile, "r", encoding="utf-8") as infile:
+  with open(args.sourcefile, encoding="utf-8") as infile:
     data = parse_sourcefile(infile)
 
   if args.outfile == "-":
@@ -197,7 +191,8 @@ def main():
   with open(args.outfile, "w", encoding="utf-8") as outfile:
     outfile.write(".. _configopts:\n\n")
     write_outfile(
-        outfile, data["global"], configuration.Configuration(), "global")
+      outfile, data["global"], configuration.Configuration(), "global"
+    )
 
 
 if __name__ == "__main__":

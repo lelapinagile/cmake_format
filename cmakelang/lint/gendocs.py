@@ -2,7 +2,6 @@
 Generate linter documentation page
 """
 
-
 import argparse
 import logging
 import os
@@ -24,19 +23,26 @@ Lint Code Reference
 
 
 def setup_argparse(argparser):
-  argparser.add_argument('-v', '--version', action='version',
-                         version=cmakelang.__version__)
   argparser.add_argument(
-      '-l', '--log-level', default="info",
-      choices=["error", "warning", "info", "debug"])
+    '-v', '--version', action='version', version=cmakelang.__version__
+  )
+  argparser.add_argument(
+    '-l',
+    '--log-level',
+    default="info",
+    choices=["error", "warning", "info", "debug"],
+  )
 
   argparser.add_argument(
-      '-o', '--outfile-path', default=None,
-      help='Write output to this file. Default is stdout.')
+    '-o',
+    '--outfile-path',
+    default=None,
+    help='Write output to this file. Default is stdout.',
+  )
 
   argparser.add_argument(
-      '-c', '--config-files', nargs='+',
-      help='path to configuration file(s)')
+    '-c', '--config-files', nargs='+', help='path to configuration file(s)'
+  )
   argparser.add_argument('infilepaths', nargs='*')
   argparser.add_argument("command", choices=["reference", "table"])
 
@@ -65,7 +71,7 @@ def write_ruler(outfile):
 
 def write_cell(outfile, idstr, msgfmt):
   lines = textwrap.wrap(msgfmt, width=66)
-  outfile.write("|`{:5s}`| {:66s} |\n".format(idstr, lines.pop(0)))
+  outfile.write(f"|`{idstr:5s}`| {lines.pop(0):66s} |\n")
   for line in lines:
     outfile.write("| {:5s} | {:66s} |\n".format("", line))
 
@@ -83,7 +89,7 @@ def gen_reference(outfile):
   outfile.write(HEADER)
   for idstr, msgfmt, kwargs in lintdb.LINT_DB:
     # outfile.write(".. _{}:\n".format(idstr.lower()))
-    outfile.write(".. _{}:\n\n".format(idstr))
+    outfile.write(f".. _{idstr}:\n\n")
     write_title(outfile, idstr, numrule=2)
     write_title(outfile, "message")
     outfile.write(format_directive(msgfmt))
@@ -105,8 +111,8 @@ def main():
   """Parse arguments, open files, start work."""
 
   argparser = argparse.ArgumentParser(
-      description=__doc__,
-      formatter_class=argparse.RawDescriptionHelpFormatter)
+    description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+  )
 
   setup_argparse(argparser)
   args = argparser.parse_args()
@@ -116,8 +122,9 @@ def main():
     args.outfile_path = '-'
 
   if args.outfile_path == '-':
-    outfile = open(os.dup(sys.stdout.fileno()),
-                      mode='w', encoding="utf-8", newline='')
+    outfile = open(
+      os.dup(sys.stdout.fileno()), mode='w', encoding="utf-8", newline=''
+    )
   else:
     outfile = open(args.outfile_path, 'w', encoding="utf-8", newline='')
 

@@ -17,15 +17,17 @@ def main():
 
   matchlines = []
   for _, item in vars(configuration).items():
-    if (isinstance(item, type) and
-        issubclass(item, configuration.ConfigObject) and
-        item is not configuration.ConfigObject):
+    if (
+      isinstance(item, type)
+      and issubclass(item, configuration.ConfigObject)
+      and item is not configuration.ConfigObject
+    ):
       firstline = item.__doc__.strip().split("\n")[0]
       matchlines.append(firstline)
 
   unique_lines = []
   common_lines = []
-  with open(args.infile, "r", encoding="utf-8") as infile:
+  with open(args.infile, encoding="utf-8") as infile:
     for line in infile:
       if line.strip().rstrip(":") in matchlines:
         common_lines.append(line)

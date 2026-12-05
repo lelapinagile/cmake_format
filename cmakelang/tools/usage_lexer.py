@@ -1,4 +1,3 @@
-
 import enum
 import logging
 import re
@@ -9,7 +8,6 @@ logger = logging.getLogger(__name__)
 
 
 class TokenType(enum.IntEnum):
-
   LSQ_BRACKET = 0
   RSQ_BRACKET = 1
   LA_BRACKET = 2
@@ -44,7 +42,7 @@ class SourceLocation(tuple):
     return self[2]
 
   def __repr__(self):
-    return '{}:{}'.format(self.line, self.col)
+    return f'{self.line}:{self.col}'
 
 
 class Token:
@@ -77,7 +75,8 @@ class Token:
   def __repr__(self):
     """A string representation of this token."""
     return ("Token({0}{2}:{3} {1})").format(
-        repr(self.spelling), self.type.name, *self.begin)
+      repr(self.spelling), self.type.name, *self.begin
+    )
 
 
 def tokenize_inner(contents):
@@ -88,7 +87,8 @@ def tokenize_inner(contents):
 
   # Regexes are in priority order. Changing the order may alter the
   # behavior of the lexer
-  scanner = common.Scanner([
+  scanner = common.Scanner(
+    [
       # Optional group brackets
       (r"\[", lambda s, t: (TokenType.LSQ_BRACKET, t)),
       (r"\]", lambda s, t: (TokenType.RSQ_BRACKET, t)),
@@ -108,11 +108,13 @@ def tokenize_inner(contents):
       (r"\.\.\.", lambda s, t: (TokenType.ELLIPSIS, t)),
       # whitespace
       (r"\s+", lambda s, t: (TokenType.WHITESPACE, t)),
-  ], re.DOTALL)
+    ],
+    re.DOTALL,
+  )
 
   tokens, remainder = scanner.scan(contents)
   if remainder:
-    raise ValueError("Unparsed tokens: {}".format(remainder))
+    raise ValueError(f"Unparsed tokens: {remainder}")
   return tokens
 
 
@@ -141,13 +143,15 @@ def annotate_tokens(tokens):
       col += len(spelling)
 
     offset += len(bytearray(spelling, 'utf-8'))
-    tokens_return.append(Token(
+    tokens_return.append(
+      Token(
         tok_type=tok_type,
         spelling=spelling,
         index=tok_index,
         begin=begin,
-        end=SourceLocation((lineno, col, offset))
-    ))
+        end=SourceLocation((lineno, col, offset)),
+      )
+    )
   return tokens_return
 
 
@@ -175,7 +179,7 @@ def main():
   if args.infile == "-":
     infile_arg = os.dup(sys.stdin.fileno())
 
-  with open(infile_arg, 'r') as infile:
+  with open(infile_arg) as infile:
     tokens = tokenize(infile.read())
   print('\n'.join(str(x) for x in tokens))
 

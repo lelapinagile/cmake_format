@@ -60,9 +60,8 @@ class StatementNode(TreeNode):
     # group node?
     if tokens[0].type != lex.TokenType.LEFT_PAREN:
       raise ValueError(
-          "Unexpected {} token at {}, expecting l-paren, got {}"
-          .format(tokens[0].type.name, tokens[0].get_location(),
-                  repr(tokens[0].content)))
+        f"Unexpected {tokens[0].type.name} token at {tokens[0].get_location()}, expecting l-paren, got {repr(tokens[0].content)}"
+      )
 
     lparen = TreeNode(NodeType.LPAREN)
     lparen.children.append(tokens.pop(0))
@@ -100,20 +99,18 @@ class StatementNode(TreeNode):
         continue
 
       raise UserError(
-          "Unexpected {} token at {}, expecting r-paren, got {}"
-          .format(tokens[0].type.name, tokens[0].get_location(),
-                  repr(tokens[0].content)))
+        f"Unexpected {tokens[0].type.name} token at {tokens[0].get_location()}, expecting r-paren, got {repr(tokens[0].content)}"
+      )
 
     if not tokens:
       raise UserError(
-          "Unexpected end of token stream while parsing statement:\n {}"
-          .format(tree_string([node])))
+        f"Unexpected end of token stream while parsing statement:\n {tree_string([node])}"
+      )
 
     if tokens[0].type != lex.TokenType.RIGHT_PAREN:
       raise UserError(
-          "Unexpected {} token at {}, expecting r-paren, got {}"
-          .format(tokens[0].type.name, tokens[0].get_location(),
-                  repr(tokens[0].content)))
+        f"Unexpected {tokens[0].type.name} token at {tokens[0].get_location()}, expecting r-paren, got {repr(tokens[0].content)}"
+      )
 
     rparen = TreeNode(NodeType.RPAREN)
     rparen.children.append(tokens.pop(0))

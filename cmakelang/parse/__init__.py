@@ -7,7 +7,7 @@ from cmakelang import common
 
 class MockEverything:
   """Dummy object which implements any interface by mocking all functions
-     with an empty implementation that returns None"""
+  with an empty implementation that returns None"""
 
   # pylint: disable=unused-argument
   def _dummy(self, *_args, **_kwargs):
@@ -23,6 +23,7 @@ class ParseContext:
   def __init__(self, parse_db=None, lint_ctx=None, config=None):
     if parse_db is None:
       from cmakelang.parse.funs import get_parse_db
+
       parse_db = get_parse_db()
     self.parse_db = parse_db
 
@@ -32,6 +33,7 @@ class ParseContext:
 
     if config is None:
       from cmakelang import configuration
+
       config = configuration.Configuration()
     self.config = config
 
@@ -44,13 +46,12 @@ class ParseContext:
     self.argstack.append(node)
     yield None
     if not self.argstack:
-      raise common.InternalError(
-          "Unexpected empty argstack, expected {}".format(node))
+      raise common.InternalError(f"Unexpected empty argstack, expected {node}")
 
     if self.argstack[-1] is not node:
       raise common.InternalError(
-          "Unexpected node {} on argstack, expecting {}"
-          .format(self.argstack[-1], node))
+        f"Unexpected node {self.argstack[-1]} on argstack, expecting {node}"
+      )
 
     self.argstack.pop(-1)
 
@@ -62,4 +63,5 @@ def parse(tokens, ctx=None):
   if ctx is None:
     ctx = ParseContext()
   from cmakelang.parse.body_nodes import BodyNode
+
   return BodyNode.consume(ctx, tokens)

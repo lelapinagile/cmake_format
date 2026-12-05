@@ -33,11 +33,11 @@ def serialize(obj, with_help=False, with_defaults=True):
   Otherwise return the object itself.
   """
   if hasattr(obj, 'as_odict'):
-    fun = getattr(obj, 'as_odict')
+    fun = obj.as_odict
     if callable(fun):
       return fun(with_help=with_help, with_defaults=with_defaults)
   if hasattr(obj, 'as_dict'):
-    fun = getattr(obj, 'as_dict')
+    fun = obj.as_dict
     if callable(fun):
       return fun(with_help=with_help, with_defaults=with_defaults)
 
@@ -46,14 +46,15 @@ def serialize(obj, with_help=False, with_defaults=True):
 
 def parse_bool(string):
   """Interpret a wide range of "natural" strings which clearly indicate
-     truthiness."""
+  truthiness."""
   if string.lower() in ('y', 'yes', 't', 'true', '1', 'yup', 'yeah', 'yada'):
     return True
   if string.lower() in ('n', 'no', 'f', 'false', '0', 'nope', 'nah', 'nada'):
     return False
 
-  logger.warning("Ambiguous truthiness of string '%s' evalutes to 'FALSE'",
-                 string)
+  logger.warning(
+    "Ambiguous truthiness of string '%s' evalutes to 'FALSE'", string
+  )
   return False
 
 
@@ -142,7 +143,7 @@ class ConfigMeta(type):
 
   def __setattr__(cls, name, value):
     if hasattr(value, "__set_name__"):
-      getattr(value, "__set_name__")(cls, name)
+      value.__set_name__(cls, name)
 
 
 class Descriptor:
@@ -155,7 +156,7 @@ class Descriptor:
 
 class SubtreeDescriptor(Descriptor):
   """Implements the descriptor interface for nested configuration
-     objects."""
+  objects."""
 
   def __init__(self, subtree_class):
     super().__init__()
@@ -174,8 +175,7 @@ class SubtreeDescriptor(Descriptor):
     return self.get(obj)
 
   def __set__(self, obj, value):
-    raise NotImplementedError(
-        "Assignment to subtree objects is not supported")
+    raise NotImplementedError("Assignment to subtree objects is not supported")
 
   def __set_name__(self, owner, name):
     # pylint: disable=protected-access
@@ -187,8 +187,8 @@ class SubtreeDescriptor(Descriptor):
     descriptor interface."""
     if not isinstance(value_dict, dict):
       raise ValueError(
-          "value_dict for {}.{} must be a dictionary, not a {}"
-          .format(type(obj).__name__, self.name, type(value_dict).__name__))
+        f"value_dict for {type(obj).__name__}.{self.name} must be a dictionary, not a {type(value_dict).__name__}"
+      )
     self.get(obj).consume_known(value_dict)
     warn_unused(value_dict)
 
@@ -251,22 +251,28 @@ class FieldDescriptor(Descriptor):
       # want to distinguish between "not specified" = "default" and
       # "specified"
       optgroup.add_argument(
-          '--' + self.name.replace('_', '-'), nargs='?',
-          default=None, const=(not self.default_value),
-          type=parse_bool, help=self.helptext)
+        '--' + self.name.replace('_', '-'),
+        nargs='?',
+        default=None,
+        const=(not self.default_value),
+        type=parse_bool,
+        help=self.helptext,
+      )
     elif isinstance(self.default_value, VALUE_TYPES):
       optgroup.add_argument(
-          '--' + self.name.replace('_', '-'),
-          type=type(self.default_value),
-          help=self.helptext,
-          choices=self.choices)
+        '--' + self.name.replace('_', '-'),
+        type=type(self.default_value),
+        help=self.helptext,
+        choices=self.choices,
+      )
     elif self.default_value is None:
       # If the value is None then we can't really tell what it's supposed to
       # be. I guess let's assume string in this case.
       optgroup.add_argument(
-          '--' + self.name.replace('_', '-'),
-          help=self.helptext,
-          choices=self.choices)
+        '--' + self.name.replace('_', '-'),
+        help=self.helptext,
+        choices=self.choices,
+      )
     # NOTE(josh): argparse behavior is that if the flag is not specified on
     # the command line the value will be None, whereas if it's specified with
     # no arguments then the value will be an empty list. This exactly what we
@@ -276,14 +282,17 @@ class FieldDescriptor(Descriptor):
       if self.default_value:
         typearg = type(self.default_value[0])
       optgroup.add_argument(
-          '--' + self.name.replace('_', '-'),
-          nargs='*', type=typearg, help=self.helptext)
+        '--' + self.name.replace('_', '-'),
+        nargs='*',
+        type=typearg,
+        help=self.helptext,
+      )
 
 
 def serialize_docstring(docstring):
   """For serializations like JSON, the serialized representation is much more
-     readable as a list of short strings rather than a single string with
-     JSON-escaped newlines"""
+  readable as a list of short strings rather than a single string with
+  JSON-escaped newlines"""
   if "\n" in docstring:
     return docstring.split("\n")
   return docstring
@@ -291,11 +300,11 @@ def serialize_docstring(docstring):
 
 def warn_unused(kwargs):
   """Call this after all known arguments have been pop()ed from the `globals()`
-     dictionary of an `exec()`ed file. This function will print a warning if
-     there are any names that weren't popped off, i.e. kwargs is not empty.
-     This function will ignore names that start with an underscore
-     (the author has indicated this is a temporary) or a module name
-     (from an import)."""
+  dictionary of an `exec()`ed file. This function will print a warning if
+  there are any names that weren't popped off, i.e. kwargs is not empty.
+  This function will ignore names that start with an underscore
+  (the author has indicated this is a temporary) or a module name
+  (from an import)."""
 
   unused = []
   for keyword, value in kwargs.items():
@@ -307,8 +316,9 @@ def warn_unused(kwargs):
 
   if unused:
     logger.warning(
-        "The following configuration options were ignored:\n  %s",
-        "\n  ".join(unused))
+      "The following configuration options were ignored:\n  %s",
+      "\n  ".join(unused),
+    )
 
 
 class ConfigObject(metaclass=ConfigMeta):
@@ -324,8 +334,8 @@ class ConfigObject(metaclass=ConfigMeta):
   def __init__(self, **kwargs):
     # Ensure that the most derived class has a field registry
     assert hasattr(self.__class__, "_field_registry"), (
-        "Derived class {} is missing _field_registry member".format(
-            self.__class__.__name__))
+      f"Derived class {self.__class__.__name__} is missing _field_registry member"
+    )
 
     self.consume_known(kwargs)
     self.legacy_consume(kwargs)
@@ -333,7 +343,7 @@ class ConfigObject(metaclass=ConfigMeta):
 
   def consume_known(self, kwargs):
     """Consume known configuration values from a dictionary. Removes the
-       values from the dictionary.
+    values from the dictionary.
     """
     for descr in self._field_registry:
       if descr.name in kwargs:
@@ -341,8 +351,7 @@ class ConfigObject(metaclass=ConfigMeta):
     self._update_derived()
 
   def legacy_consume(self, kwargs):
-    """Consume arguments from the root of the configuration dictionary.
-    """
+    """Consume arguments from the root of the configuration dictionary."""
     self.consume_known(kwargs)
     for descr in self._field_registry:
       if isinstance(descr, SubtreeDescriptor):
@@ -416,11 +425,11 @@ class ConfigObject(metaclass=ConfigMeta):
           outfile.write("# {}\n".format("-" * ruler_len))
           for line in section_doc_lines:
             outfile.write(indent)
-            outfile.write('# {}\n'.format(line.rstrip()))
+            outfile.write(f'# {line.rstrip()}\n')
           outfile.write("# {}\n".format("-" * ruler_len))
 
         outfile.write(indent)
-        outfile.write("with section(\"{}\"):\n".format(fieldname))
+        outfile.write(f"with section(\"{fieldname}\"):\n")
         value.dump(outfile, depth + 1, with_help, with_defaults)
         outfile.write("\n")
       elif isinstance(descr, FieldDescriptor):
@@ -432,9 +441,9 @@ class ConfigObject(metaclass=ConfigMeta):
           outfile.write("\n")
           for line in textwrap.wrap(helptext, comment_linewidth):
             outfile.write(indent)
-            outfile.write('# {}\n'.format(line.rstrip()))
+            outfile.write(f'# {line.rstrip()}\n')
 
-        pretty = "{} = {}".format(fieldname, ppr.pformat(value))
+        pretty = f"{fieldname} = {ppr.pformat(value)}"
         for line in pretty.split("\n"):
           outfile.write(indent)
           outfile.write(line)
@@ -451,7 +460,8 @@ class ConfigObject(metaclass=ConfigMeta):
       description = None
 
     optgroup = argparser.add_argument_group(
-        title=title, description=description)
+      title=title, description=description
+    )
 
     for descr in cls._field_registry:
       if isinstance(descr, SubtreeDescriptor):

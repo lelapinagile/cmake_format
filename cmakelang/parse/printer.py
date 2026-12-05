@@ -120,7 +120,7 @@ def dump_tree_for_test(nodes, outfile=None, indent=None, increment=None):
     if not isinstance(node, TreeNode):
       continue
     outfile.write(indent)
-    outfile.write('({}, ['.format(node.node_type))
+    outfile.write(f'({node.node_type}, [')
     if has_nontoken_children(node):
       outfile.write('\n')
       dump_tree_for_test(node.children, outfile, indent + increment, increment)

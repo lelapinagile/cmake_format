@@ -8,6 +8,7 @@ class TestAddExecutableCommand(TestBase):
   """
   Test various examples of add_executable()
   """
+
   kExpectNumSidecarTests = 6
 
   def test_sort_arguments(self):

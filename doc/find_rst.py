@@ -2,23 +2,23 @@
 Find all restructured text files and write them out to a manifest
 """
 
-from __future__ import print_function
-
 import argparse
 import os
 
-EXCLUDE_DIRS = [
-    ".build",
-    ".git"
-]
+EXCLUDE_DIRS = [".build", ".git"]
 
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
-  parser.add_argument("-m", "--manifest-path",
-                      help="Path to the manifest file to create/update")
-  parser.add_argument("-t", "--touch", action="store_true",
-                      help="Touch the manifest if any rst files are newer")
+  parser.add_argument(
+    "-m", "--manifest-path", help="Path to the manifest file to create/update"
+  )
+  parser.add_argument(
+    "-t",
+    "--touch",
+    action="store_true",
+    help="Touch the manifest if any rst files are newer",
+  )
   parser.add_argument("rootdir")
   args = parser.parse_args()
 
@@ -49,7 +49,7 @@ def main():
   manifest_set = set()
   if os.path.exists(manifest_path):
     manifest_mtime = os.path.getmtime(manifest_path)
-    with open(manifest_path, "r") as infile:
+    with open(manifest_path) as infile:
       for line in infile:
         manifest_set.add(line.strip())
 

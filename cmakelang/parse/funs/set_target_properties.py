@@ -11,13 +11,13 @@ def parse_set_target_properties(ctx, tokens, breakstack):
   """
 
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs='+',
-      kwargs={
-          "PROPERTIES": TupleParser(2, '+', [])
-      },
-      flags=[],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='+',
+    kwargs={"PROPERTIES": TupleParser(2, '+', [])},
+    flags=[],
+    breakstack=breakstack,
+  )
 
 
 def populate_db(parse_db):

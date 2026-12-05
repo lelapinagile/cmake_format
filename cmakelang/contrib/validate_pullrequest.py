@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-from __future__ import unicode_literals
-
 import json
 import logging
 import os
@@ -25,7 +22,7 @@ class TestContribution(unittest.TestCase):
   """
 
   def __init__(self, *args, **kwargs):
-    super(TestContribution, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.merge_target = None
     self.merge_feature = None
     self.repodir = None
@@ -45,18 +42,26 @@ class TestContribution(unittest.TestCase):
     """
     repodir = get_repo_dir()
     feature_sha1 = os.environ.get("TRAVIS_PULL_REQUEST_SHA")
-    feature_parent = subprocess.check_output(
+    feature_parent = (
+      subprocess.check_output(
         ["git", "show", "-s", "--pretty=%P", feature_sha1], cwd=repodir
-    ).decode("utf-8").strip()
+      )
+      .decode("utf-8")
+      .strip()
+    )
     self.assertEqual(1, len(feature_parent.split()))
 
     target_branch = os.environ.get("TRAVIS_BRANCH")
     subprocess.check_call(
-        ["git", "fetch", "origin", target_branch],
-        cwd=self.repodir)
-    merge_base = subprocess.check_output(
-        ["git", "merge-base", "FETCH_HEAD", feature_sha1],
-        cwd=self.repodir).decode("utf-8").strip()
+      ["git", "fetch", "origin", target_branch], cwd=self.repodir
+    )
+    merge_base = (
+      subprocess.check_output(
+        ["git", "merge-base", "FETCH_HEAD", feature_sha1], cwd=self.repodir
+      )
+      .decode("utf-8")
+      .strip()
+    )
     self.assertEqual(feature_parent, merge_base)
 
   def test_merge_base_is_not_too_old(self):
@@ -76,14 +81,24 @@ class TestContribution(unittest.TestCase):
     feature_sha1 = os.environ.get("TRAVIS_PULL_REQUEST_SHA")
     target_branch = os.environ.get("TRAVIS_BRANCH")
     subprocess.check_call(
-        ["git", "fetch", "origin", target_branch],
-        cwd=self.repodir)
-    merge_base = subprocess.check_output(
-        ["git", "merge-base", "FETCH_HEAD", feature_sha1],
-        cwd=self.repodir).decode("utf-8").strip()
+      ["git", "fetch", "origin", target_branch], cwd=self.repodir
+    )
+    merge_base = (
+      subprocess.check_output(
+        ["git", "merge-base", "FETCH_HEAD", feature_sha1], cwd=self.repodir
+      )
+      .decode("utf-8")
+      .strip()
+    )
     distance_str = subprocess.check_output(
-        ["git", "rev-list", "--count", "--first-parent",
-         "{}..{}".format(merge_base, "FETCH_HEAD")], cwd=repodir
+      [
+        "git",
+        "rev-list",
+        "--count",
+        "--first-parent",
+        "{}..{}".format(merge_base, "FETCH_HEAD"),
+      ],
+      cwd=repodir,
     ).decode("utf-8")
     distance = int(distance_str)
     self.assertLess(distance, 10)
@@ -94,16 +109,21 @@ class TestContribution(unittest.TestCase):
     """
     repodir = get_repo_dir()
     feature_sha1 = os.environ.get("TRAVIS_PULL_REQUEST_SHA")
-    signer_encoded = subprocess.check_output(
-        ["git", "show", "-s", r'--pretty="%GK"', feature_sha1],
-        cwd=repodir).decode("utf-8").strip().strip('"')
+    signer_encoded = (
+      subprocess.check_output(
+        ["git", "show", "-s", r'--pretty="%GK"', feature_sha1], cwd=repodir
+      )
+      .decode("utf-8")
+      .strip()
+      .strip('"')
+    )
 
     # TODO(josh): deduplicate with validate_database
     # First, get a list of keys already in the local keyring
     known_fingerprints = set()
     proc = subprocess.Popen(
-        ["gpg", "--fingerprint", "--with-colons"],
-        stdout=subprocess.PIPE)
+      ["gpg", "--fingerprint", "--with-colons"], stdout=subprocess.PIPE
+    )
     for line in proc.stdout:
       parts = line.decode("utf-8").split(":")
       if parts[0] == "fpr":
@@ -114,23 +134,29 @@ class TestContribution(unittest.TestCase):
     if signer_encoded not in known_fingerprints:
       # TODO(josh): use SKS pool instead of specific server
       result = subprocess.check_call(
-          ["gpg", "--keyserver", "keyserver.ubuntu.com", "--recv-keys",
-           signer_encoded])
+        [
+          "gpg",
+          "--keyserver",
+          "keyserver.ubuntu.com",
+          "--recv-keys",
+          signer_encoded,
+        ]
+      )
       self.assertEqual(
-          result, 0, msg="Failed to fetch signer key from keyserver")
+        result, 0, msg="Failed to fetch signer key from keyserver"
+      )
 
     with tempfile.NamedTemporaryFile(delete=False) as stderr:
       result = subprocess.call(
-          ["git", "verify-commit", feature_sha1],
-          cwd=repodir, stderr=stderr)
+        ["git", "verify-commit", feature_sha1], cwd=repodir, stderr=stderr
+      )
       stderrpath = stderr.name
-    with open(stderrpath, "r") as infile:
+    with open(stderrpath) as infile:
       stderrtext = infile.read()
     os.unlink(stderrpath)
     self.assertEqual(
-        0, result,
-        "git was unable to verify commit {}\n{}"
-        .format(feature_sha1, stderrtext))
+      0, result, f"git was unable to verify commit {feature_sha1}\n{stderrtext}"
+    )
 
   def test_commit_signer_has_signed_ca(self):
     """
@@ -141,12 +167,18 @@ class TestContribution(unittest.TestCase):
 
     repodir = get_repo_dir()
     feature_sha1 = os.environ.get("TRAVIS_PULL_REQUEST_SHA")
-    signer_encoded = subprocess.check_output(
-        ["git", "show", "-s", r'--pretty="%GK"', feature_sha1],
-        cwd=repodir).decode("utf-8").strip().strip('"')
+    signer_encoded = (
+      subprocess.check_output(
+        ["git", "show", "-s", r'--pretty="%GK"', feature_sha1], cwd=repodir
+      )
+      .decode("utf-8")
+      .strip()
+      .strip('"')
+    )
 
-    with open(os.path.join(
-        repodir, "cmakelang/contrib/signature_db.json")) as infile:
+    with open(
+      os.path.join(repodir, "cmakelang/contrib/signature_db.json")
+    ) as infile:
       sigdb = json.load(infile)
 
     for sigentry in sigdb:
@@ -156,8 +188,7 @@ class TestContribution(unittest.TestCase):
       if sig.signer == signer_encoded:
         return
 
-    self.fail("Could not find signer {} in signature database"
-              .format(signer_encoded))
+    self.fail(f"Could not find signer {signer_encoded} in signature database")
 
 
 def format_signature(armored_packet):
@@ -166,9 +197,10 @@ def format_signature(armored_packet):
   database.
   """
   return "\n".join(
-      ["-----BEGIN PGP SIGNATURE-----", ""]
-      + armored_packet
-      + ["-----END PGP SIGNATURE-----"])
+    ["-----BEGIN PGP SIGNATURE-----", ""]
+    + armored_packet
+    + ["-----END PGP SIGNATURE-----"]
+  )
 
 
 if __name__ == '__main__':

@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-from __future__ import unicode_literals
-
 import json
 import logging
 import os
@@ -10,14 +7,6 @@ import subprocess
 import sys
 import tempfile
 import warnings
-
-# NOTE(josh): FileNotFoundError doesn't exist in python2, so we'll define
-# it to be the parent class.
-try:
-  FileNotFoundError
-except NameError:
-  # pylint: disable=W0622
-  FileNotFoundError = IOError
 
 
 def get_repo_dir():
@@ -35,10 +24,14 @@ def format_signature(armored_packet):
   Append the common that were stripped out of the signature when stored in the
   database.
   """
-  return "\n".join(
+  return (
+    "\n".join(
       ["-----BEGIN PGP SIGNATURE-----", ""]
       + armored_packet
-      + ["-----END PGP SIGNATURE-----"]) + "\n"
+      + ["-----END PGP SIGNATURE-----"]
+    )
+    + "\n"
+  )
 
 
 def construct_agreement_text(template, dataitem):
@@ -56,7 +49,7 @@ class TestContributorAgreements(unittest.TestCase):
   """
 
   def __init__(self, *args, **kwargs):
-    super(TestContributorAgreements, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.homedir = None
     self.rmtrees = []
 
@@ -107,15 +100,16 @@ class TestContributorAgreements(unittest.TestCase):
       import pgpy  # pylint: disable=import-error
 
     repodir = get_repo_dir()
-    with open(os.path.join(
-        repodir, "cmakelang/contrib/signature_db.json")) as infile:
+    with open(
+      os.path.join(repodir, "cmakelang/contrib/signature_db.json")
+    ) as infile:
       sigdb = json.load(infile)
 
     # First, get a list of keys already in the local keyring
     known_fingerprints = set()
     proc = subprocess.Popen(
-        gpg_argv + ["--fingerprint", "--with-colons"],
-        stdout=subprocess.PIPE)
+      gpg_argv + ["--fingerprint", "--with-colons"], stdout=subprocess.PIPE
+    )
     for line in proc.stdout:
       parts = line.decode("utf-8").split(":")
       if parts[0] == "fpr":
@@ -136,13 +130,15 @@ class TestContributorAgreements(unittest.TestCase):
     if needkeys:
       # TODO(josh): use SKS pool instead of specific server
       result = subprocess.check_call(
-          gpg_argv + ["--keyserver", "keyserver.ubuntu.com", "--recv-keys"]
-          + needkeys)
-      self.assertEqual(
-          result, 0, msg="Failed to fetch all keys from keyserver")
+        gpg_argv
+        + ["--keyserver", "keyserver.ubuntu.com", "--recv-keys"]
+        + needkeys
+      )
+      self.assertEqual(result, 0, msg="Failed to fetch all keys from keyserver")
 
-    with open(os.path.join(
-        repodir, "cmakelang/contrib/individual_ca.txt")) as infile:
+    with open(
+      os.path.join(repodir, "cmakelang/contrib/individual_ca.txt")
+    ) as infile:
       template = infile.read()
 
     # Then verify all the signatures
@@ -158,14 +154,16 @@ class TestContributorAgreements(unittest.TestCase):
 
       with open(os.devnull, "w") as devnull:
         proc = subprocess.Popen(
-            gpg_argv + ["--verify", detached_sig, document_msg],
-            stderr=devnull)
+          gpg_argv + ["--verify", detached_sig, document_msg], stderr=devnull
+        )
         result = proc.wait()
       self.assertEqual(
-          0, result,
-          msg="Failed to verify signature for {}\n\n"
-              "See {} and {}".format(
-                  sigentry["name"], detached_sig, document_msg))
+        0,
+        result,
+        msg="Failed to verify signature for {}\n\nSee {} and {}".format(
+          sigentry["name"], detached_sig, document_msg
+        ),
+      )
       os.unlink(detached_sig)
       os.unlink(document_msg)
 

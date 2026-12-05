@@ -1,6 +1,7 @@
 """
 Functions for parsing comments in markup
 """
+
 import math
 import textwrap
 import re
@@ -41,14 +42,13 @@ CommentType.VERBATIM = CommentType(7)
 
 
 class CommentItem:
-
   def __init__(self, kind):
     self.kind = kind
     self.indent = None
     self.lines = []
 
   def __repr__(self):
-    return "{}".format(self.kind.name)
+    return f"{self.kind.name}"
 
 
 def parse(lines, config=None):
@@ -116,8 +116,7 @@ def parse(lines, config=None):
 
         if bullet_punctuation == '*':
           bullet_punctuation = r'\*'
-        bullet_regex = re.compile(
-            '^{}{}( .*)$'.format(indent_str, bullet_punctuation))
+        bullet_regex = re.compile(f'^{indent_str}{bullet_punctuation}( .*)$')
         continue
 
       match = ENUM_REGEX.match(line)
@@ -132,7 +131,8 @@ def parse(lines, config=None):
         # TODO(josh) We want to match lines with either the same number of
         # spaces or with the colon in the same column
         bullet_regex = re.compile(
-            r'^{}\d+{}( .*)$'.format(indent_str, bullet_punctuation))
+          rf'^{indent_str}\d+{bullet_punctuation}( .*)$'
+        )
         continue
 
       if NOTE_REGEX.match(line):
@@ -188,11 +188,11 @@ def is_hashruler(item):
 
 
 COMMON_KWARGS = dict(
-    expand_tabs=True,
-    replace_whitespace=True,
-    drop_whitespace=True,
-    break_long_words=False,
-    break_on_hyphens=False
+  expand_tabs=True,
+  replace_whitespace=True,
+  drop_whitespace=True,
+  break_long_words=False,
+  break_on_hyphens=False,
 )
 
 
@@ -230,7 +230,7 @@ def format_item(config, line_width, item):
     wrapper = textwrap.TextWrapper(width=line_width - 2, **COMMON_KWARGS)
 
     digits = int(math.ceil(math.log(len(item.lines), 10)))
-    fmt = '{:%dd}%s ' % (digits, config.markup.enum_char)
+    fmt = f'{{:{digits}d}}{config.markup.enum_char} '
     indent = ' ' * (digits + 2)
 
     for idx, line in enumerate(item.lines):

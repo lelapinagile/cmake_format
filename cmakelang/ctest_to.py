@@ -3,7 +3,6 @@ Parse ctest testfiles and re-emit the test specification in a more structured
 format.
 """
 
-
 import argparse
 import collections
 import io
@@ -13,7 +12,6 @@ import os
 import sys
 from xml.etree import ElementTree as ET
 
-from cmakelang.format import __main__
 from cmakelang import lex
 from cmakelang import parse
 
@@ -23,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 class TestSpec:
   """Stores agregated ctest specification, including the name, command, and
-     any properties that are set.
+  any properties that are set.
   """
 
   def __init__(self, name, argv, cwd):
@@ -34,7 +32,7 @@ class TestSpec:
 
   def as_odict(self):
     """Return a dictionary representation of the specification, suitable for
-       serialization to JSON.
+    serialization to JSON.
     """
     props = collections.OrderedDict()
     for key, value in sorted(self.props.items()):
@@ -46,17 +44,19 @@ class TestSpec:
         continue
       props[key.lower()] = value
 
-    out = collections.OrderedDict([
+    out = collections.OrderedDict(
+      [
         ("name", self.name),
         ("argv", self.argv),
         ("cwd", self.cwd),
         ("props", props),
-    ])
+      ]
+    )
     return out
 
   def as_element(self):
     """Return an ElementTree representation of the specification, suitable
-       for serialialization to XML.
+    for serialialization to XML.
     """
     elem = ET.Element("test")
     elem.set("name", self.name)
@@ -89,7 +89,7 @@ class TestSpec:
 
 class ParseContext:
   """Persistent context for testfile parsing. Stores a queue of directories
-     to process, and callbacks for each of the different cmake statements.
+  to process, and callbacks for each of the different cmake statements.
   """
 
   def __init__(self):
@@ -100,13 +100,15 @@ class ParseContext:
   # pylint: disable=W0613
   def parse_add_test(self, tokens, _breakstack):
     """Parse an add_test() statement. This statement contains the test name
-       and the command for the test.
+    and the command for the test.
     """
     if not tokens:
       raise RuntimeError("Ran out of tokens while processing add_test")
     if tokens[0].type not in (
-        lex.TokenType.WORD, lex.TokenType.UNQUOTED_LITERAL):
-      raise RuntimeError("Expected a WORD token but got {}".format(tokens[0]))
+      lex.TokenType.WORD,
+      lex.TokenType.UNQUOTED_LITERAL,
+    ):
+      raise RuntimeError(f"Expected a WORD token but got {tokens[0]}")
     test_name = tokens[0].spelling
     tokens.pop(0)
     test_argv = []
@@ -125,20 +127,23 @@ class ParseContext:
 
   def parse_set_tests_properties(self, tokens, _breakstack):
     """Parse a set_tests_properties() statement. This statement can set
-       properties (key/value strings) on one or more tests.
+    properties (key/value strings) on one or more tests.
     """
     test_names = []
     properties = {}
 
-    while (tokens
-           and tokens[0].spelling != "PROPERTIES"
-           and tokens[0].type != lex.TokenType.RIGHT_PAREN):
+    while (
+      tokens
+      and tokens[0].spelling != "PROPERTIES"
+      and tokens[0].type != lex.TokenType.RIGHT_PAREN
+    ):
       token = tokens.pop(0)
       if token.type == lex.TokenType.WHITESPACE:
         continue
       assert token.type in (
-          lex.TokenType.WORD, lex.TokenType.UNQUOTED_LITERAL), (
-              "Unexpected {}".format(token))
+        lex.TokenType.WORD,
+        lex.TokenType.UNQUOTED_LITERAL,
+      ), f"Unexpected {token}"
       test_names.append(token.spelling)
 
     token = tokens.pop(0)
@@ -149,8 +154,9 @@ class ParseContext:
       if token.type is lex.TokenType.WHITESPACE:
         token = tokens.pop(0)
       assert token.type in (
-          lex.TokenType.WORD, lex.TokenType.UNQUOTED_LITERAL), (
-              "Unexpected {}".format(token))
+        lex.TokenType.WORD,
+        lex.TokenType.UNQUOTED_LITERAL,
+      ), f"Unexpected {token}"
       key = token.spelling
 
       token = tokens.pop(0)
@@ -170,7 +176,7 @@ class ParseContext:
 
   def parse_subdirs(self, tokens, _breakstack):
     """Parse a subdirs() statement. This statement is actually deprecated in
-       cmake but it appears it is still in use by ctest.
+    cmake but it appears it is still in use by ctest.
     """
     while tokens and tokens[0].type != lex.TokenType.RIGHT_PAREN:
       token = tokens.pop(0)
@@ -184,29 +190,28 @@ class ParseContext:
 
   def get_db(self):
     """Return the parse database: dictionary of statement names to parse
-       functions. While cmake-format uses regular functions we map statement
-       names to callbacks within this context.
+    functions. While cmake-format uses regular functions we map statement
+    names to callbacks within this context.
     """
     return {
-        "add_test": self.parse_add_test,
-        "subdirs": self.parse_subdirs,
-        "set_tests_properties": self.parse_set_tests_properties,
+      "add_test": self.parse_add_test,
+      "subdirs": self.parse_subdirs,
+      "set_tests_properties": self.parse_set_tests_properties,
     }
 
   def parse_file(self, filepath):
-    """Parse one file. Read the content, tokenize, and parse.
-    """
+    """Parse one file. Read the content, tokenize, and parse."""
     if not os.path.exists(filepath):
       logger.warning("%s does not exist", filepath)
       return
-    with open(filepath, "r", encoding="utf-8") as infile:
+    with open(filepath, encoding="utf-8") as infile:
       infile_content = infile.read()
     tokens = lex.tokenize(infile_content)
     _ = parse.parse(tokens, self.get_db())
 
   def start(self, firstdir):
     """Main entry-point into the parse. Pushes the first directory onto the
-       queue, and then processes directories one-by-one.
+    queue, and then processes directories one-by-one.
     """
     self.dirqueue = [os.path.abspath(firstdir)]
     while self.dirqueue:
@@ -217,8 +222,8 @@ class ParseContext:
   def get_json(self):
     """Return a JSON representation of the test specification."""
     return json.dumps(
-        [spec.as_odict() for _, spec in sorted(self.tests.items())],
-        indent=2)
+      [spec.as_odict() for _, spec in sorted(self.tests.items())], indent=2
+    )
 
   def get_xml(self):
     """Return an XML representation of the test specification."""
@@ -232,13 +237,15 @@ class ParseContext:
 
 def setup_argparse(argparser):
   argparser.add_argument(
-      "--log-level", default="info",
-      choices=["debug", "info", "warning", "error"])
+    "--log-level", default="info", choices=["debug", "info", "warning", "error"]
+  )
   mgroup = argparser.add_mutually_exclusive_group()
   mgroup.add_argument(
-      "--json", action="store_const", dest="out_type", const="json")
+    "--json", action="store_const", dest="out_type", const="json"
+  )
   mgroup.add_argument(
-      "--xml", action="store_const", dest="out_type", const="xml")
+    "--xml", action="store_const", dest="out_type", const="xml"
+  )
   argparser.add_argument("directory", nargs="?", default=".")
 
 
@@ -258,9 +265,12 @@ def main():
     xml_content = ctx.get_xml()
     try:
       import lxml.etree as etree
+
       sys.stdout.write(
-          etree.tostring(etree.fromstring(xml_content), pretty_print=True)
-          .decode("utf-8"))
+        etree.tostring(etree.fromstring(xml_content), pretty_print=True).decode(
+          "utf-8"
+        )
+      )
     except ImportError:
       logger.warning("No lxml, cannot pretty-print")
       sys.stdout.write(xml_content)

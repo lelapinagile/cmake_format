@@ -1,14 +1,10 @@
 from cmakelang import lex
 from cmakelang.parse.argument_nodes import (
-    PositionalParser,
-    StandardArgTree,
+  PositionalParser,
+  StandardArgTree,
 )
-from cmakelang.parse.additional_nodes import (
-    TupleParser
-)
-from cmakelang.parse.util import (
-    get_nth_semantic_token
-)
+from cmakelang.parse.additional_nodes import TupleParser
+from cmakelang.parse.util import get_nth_semantic_token
 
 
 def parse_build_command(ctx, tokens, breakstack):
@@ -24,16 +20,18 @@ def parse_build_command(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/build_command.html
   """
   kwargs = {
-      "CONFIGURATION": PositionalParser(1),
-      "TARGET": PositionalParser(1),
-      "PROJECT_NAME": PositionalParser(1)
+    "CONFIGURATION": PositionalParser(1),
+    "TARGET": PositionalParser(1),
+    "PROJECT_NAME": PositionalParser(1),
   }
 
   second_token = get_nth_semantic_token(tokens, 1)
   if second_token is not None and second_token.spelling.upper not in kwargs:
     ctx.lint_ctx.record_lint(
-        "W0106", "build_command(<cachevariable> <makecommand>)",
-        location=tokens[0].get_location())
+      "W0106",
+      "build_command(<cachevariable> <makecommand>)",
+      location=tokens[0].get_location(),
+    )
     return StandardArgTree.parse(ctx, tokens, "2", {}, [], breakstack)
 
   return StandardArgTree.parse(ctx, tokens, "1", kwargs, [], breakstack)
@@ -55,9 +53,9 @@ def parse_cmake_parse_arguments(ctx, tokens, breakstack):
   first_token = get_nth_semantic_token(tokens, 0)
   if first_token is not None and first_token.spelling.upper == "PARSE_ARGV":
     return StandardArgTree.parse(
-        ctx, tokens, "6", {}, ["PARSE_ARGV"], breakstack)
-  return StandardArgTree.parse(
-      ctx, tokens, "5+", {}, [], breakstack)
+      ctx, tokens, "6", {}, ["PARSE_ARGV"], breakstack
+    )
+  return StandardArgTree.parse(ctx, tokens, "5+", {}, [], breakstack)
 
 
 def parse_cmake_policy(ctx, tokens, breakstack):
@@ -87,18 +85,19 @@ def parse_cmake_policy(ctx, tokens, breakstack):
 
   if descriminator == "SET":
     return StandardArgTree.parse(
-        ctx, tokens, 3, {}, ["SET", "OLD", "NEW"], breakstack)
+      ctx, tokens, 3, {}, ["SET", "OLD", "NEW"], breakstack
+    )
 
   if descriminator == "GET":
     return StandardArgTree.parse(ctx, tokens, 3, {}, ["GET"], breakstack)
 
   if descriminator in ("PUSH", "POP"):
     return StandardArgTree.parse(
-        ctx, tokens, 1, {}, ["PUSH", "POP"], breakstack)
+      ctx, tokens, 1, {}, ["PUSH", "POP"], breakstack
+    )
 
   ctx.lint_ctx.record_lint("E1126", location=first_token.get_location())
-  return StandardArgTree.parse(
-      ctx, tokens, 1, {}, ["PUSH", "POP"], breakstack)
+  return StandardArgTree.parse(ctx, tokens, 1, {}, ["PUSH", "POP"], breakstack)
 
 
 def parse_create_test_sourcelist(ctx, tokens, breakstack):
@@ -114,11 +113,10 @@ def parse_create_test_sourcelist(ctx, tokens, breakstack):
   """
 
   kwargs = {
-      "EXTRA_INCLUDE": PositionalParser(1),
-      "FUNCTION": PositionalParser(1)
+    "EXTRA_INCLUDE": PositionalParser(1),
+    "FUNCTION": PositionalParser(1),
   }
-  return StandardArgTree.parse(
-      ctx, tokens, "3+", kwargs, [], breakstack)
+  return StandardArgTree.parse(ctx, tokens, "3+", kwargs, [], breakstack)
 
 
 def parse_export_library_dependencies(ctx, tokens, breakstack):
@@ -129,8 +127,7 @@ def parse_export_library_dependencies(ctx, tokens, breakstack):
 
   :see: https://cmake.org/cmake/help/latest/command/export_library_dependencies.html
   """
-  return StandardArgTree.parse(
-      ctx, tokens, "1+", {}, ["APPEND"], breakstack)
+  return StandardArgTree.parse(ctx, tokens, "1+", {}, ["APPEND"], breakstack)
 
 
 def parse_fltk_wrap_ui(ctx, tokens, breakstack):
@@ -142,8 +139,7 @@ def parse_fltk_wrap_ui(ctx, tokens, breakstack):
 
   :see: https://cmake.org/cmake/help/latest/command/fltk_wrap_ui.html
   """
-  return StandardArgTree.parse(
-      ctx, tokens, "2+", {}, [], breakstack)
+  return StandardArgTree.parse(ctx, tokens, "2+", {}, [], breakstack)
 
 
 def parse_get_cmake_property(ctx, tokens, breakstack):
@@ -175,13 +171,13 @@ def parse_get_filename_component(ctx, tokens, breakstack):
     return StandardArgTree.parse(ctx, tokens, "3+", {}, flags, breakstack)
 
   flags = [
-      "DIRECTORY",
-      "NAME",
-      "EXT",
-      "NAME_WE",
-      "ABSOLUTE",
-      "REALPATH",
-      "PATH",
+    "DIRECTORY",
+    "NAME",
+    "EXT",
+    "NAME_WE",
+    "ABSOLUTE",
+    "REALPATH",
+    "PATH",
   ]
   return StandardArgTree.parse(ctx, tokens, "3+", {}, flags, breakstack)
 
@@ -232,9 +228,9 @@ def parse_include_external_msproject(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/include_external_msproject.html
   """
   kwargs = {
-      "TYPE": PositionalParser(1),
-      "GUID": PositionalParser(1),
-      "PLATFORM": PositionalParser(1)
+    "TYPE": PositionalParser(1),
+    "GUID": PositionalParser(1),
+    "PLATFORM": PositionalParser(1),
   }
   return StandardArgTree.parse(ctx, tokens, "2+", kwargs, [], breakstack)
 
@@ -270,7 +266,8 @@ def parse_link_directories(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/link_directories.html
   """
   return StandardArgTree.parse(
-      ctx, tokens, "+", {}, ["AFTER", "BEFORE"], breakstack)
+    ctx, tokens, "+", {}, ["AFTER", "BEFORE"], breakstack
+  )
 
 
 def parse_link_libraries(ctx, tokens, breakstack):
@@ -283,7 +280,8 @@ def parse_link_libraries(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/link_libraries.html
   """
   return StandardArgTree.parse(
-      ctx, tokens, "+", {}, ["DEBUG", "OPTIMIZED", "GENERAL"], breakstack)
+    ctx, tokens, "+", {}, ["DEBUG", "OPTIMIZED", "GENERAL"], breakstack
+  )
 
 
 def parse_load_cache(ctx, tokens, breakstack):
@@ -297,9 +295,9 @@ def parse_load_cache(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/load_cache.html
   """
   kwargs = {
-      "READ_WITH_PREFIX": PositionalParser("2+"),
-      "EXCLUDE": PositionalParser("+"),
-      "INCLUDE_INTERNALS": PositionalParser("+")
+    "READ_WITH_PREFIX": PositionalParser("2+"),
+    "EXCLUDE": PositionalParser("+"),
+    "INCLUDE_INTERNALS": PositionalParser("+"),
   }
   return StandardArgTree.parse(ctx, tokens, 1, kwargs, [], breakstack)
 
@@ -313,7 +311,8 @@ def parse_load_command(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/load_command.html
   """
   return StandardArgTree.parse(
-      ctx, tokens, "2+", {}, ["COMMAND_NAME"], breakstack)
+    ctx, tokens, "2+", {}, ["COMMAND_NAME"], breakstack
+  )
 
 
 def parse_math(ctx, tokens, breakstack):
@@ -324,9 +323,7 @@ def parse_math(ctx, tokens, breakstack):
 
   :see: https://cmake.org/cmake/help/latest/command/math.html
   """
-  kwargs = {
-      "OUTPUT_FORMAT": PositionalParser(1)
-  }
+  kwargs = {"OUTPUT_FORMAT": PositionalParser(1)}
   return StandardArgTree.parse(ctx, tokens, "3", kwargs, [], breakstack)
 
 
@@ -408,9 +405,7 @@ def parse_set_source_files_properties(ctx, tokens, breakstack):
 
   :see: https://cmake.org/cmake/help/latest/command/set_source_files_properties.html
   """
-  kwargs = {
-      "PROPERTIES": TupleParser(2, "+")
-  }
+  kwargs = {"PROPERTIES": TupleParser(2, "+")}
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, [], breakstack)
 
 
@@ -437,15 +432,12 @@ def parse_source_group(ctx, tokens, breakstack):
   """
   descriminator = get_nth_semantic_token(tokens, 0)
   if descriminator is not None and descriminator.spelling.upper() == "TREE":
-    kwargs = {
-        "PREFIX": PositionalParser(1),
-        "FILES": PositionalParser("+")
-    }
+    kwargs = {"PREFIX": PositionalParser(1), "FILES": PositionalParser("+")}
     return StandardArgTree.parse(ctx, tokens, 2, kwargs, [], breakstack)
 
   kwargs = {
-      "FILES": PositionalParser("+"),
-      "REGULAR_EXPRESSION": PositionalParser(1)
+    "FILES": PositionalParser("+"),
+    "REGULAR_EXPRESSION": PositionalParser(1),
   }
 
   descriminator = get_nth_semantic_token(tokens, 1)

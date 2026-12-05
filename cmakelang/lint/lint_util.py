@@ -7,8 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 class LintRecord:
-  """Records an instance of lint at a particular location
-  """
+  """Records an instance of lint at a particular location"""
 
   def __init__(self, spec, location, msg):
     self.spec = spec
@@ -17,19 +16,21 @@ class LintRecord:
 
   def __repr__(self):
     if self.location is None:
-      return " [{:s}] {:s}".format(self.spec.idstr, self.msg)
+      return f" [{self.spec.idstr:s}] {self.msg:s}"
 
     if isinstance(self.location, tuple):
       return "{:s}: [{:s}] {:s}".format(
-          ",".join("{:02d}".format(val) for val in self.location[:2]),
-          self.spec.idstr, self.msg)
+        ",".join(f"{val:02d}" for val in self.location[:2]),
+        self.spec.idstr,
+        self.msg,
+      )
 
-    raise ValueError(
-        "Unexpected type {} for location".format(type(self.location)))
+    raise ValueError(f"Unexpected type {type(self.location)} for location")
 
 
 SuppressionEvent = collections.namedtuple(
-    "SuppresionEvent", ["lineno", "mode", "suppressions"])
+  "SuppresionEvent", ["lineno", "mode", "suppressions"]
+)
 
 
 class FileContext:
@@ -63,17 +64,20 @@ class FileContext:
       new_suppressions.append(idstr)
 
     self._suppression_events.append(
-        SuppressionEvent(lineno, "add", list(new_suppressions)))
+      SuppressionEvent(lineno, "add", list(new_suppressions))
+    )
     return new_suppressions
 
   def unsuppress(self, lineno, idlist):
     for idstr in idlist:
       if idstr not in self._suppressions:
         logger.warning(
-            "Unsupressing %s which is not currently surpressed", idstr)
+          "Unsupressing %s which is not currently surpressed", idstr
+        )
       self._suppressions.discard(idstr)
     self._suppression_events.append(
-        SuppressionEvent(lineno, "remove", list(idlist)))
+      SuppressionEvent(lineno, "remove", list(idlist))
+    )
 
   def record_lint(self, idstr, *args, **kwargs):
     if idstr in self.config.lint.disabled_codes:
@@ -93,9 +97,12 @@ class FileContext:
   def get_lint(self):
     """Return lint records in sorted order"""
     records = [
-        record for _, _, _, record in sorted(
-            (record.location, record.spec.idstr, idx, record)
-            for idx, record in enumerate(self._lint))]
+      record
+      for _, _, _, record in sorted(
+        (record.location, record.spec.idstr, idx, record)
+        for idx, record in enumerate(self._lint)
+      )
+    ]
 
     # Remove any lint records that were suppressed at the line number where
     # they were recorded
@@ -114,7 +121,7 @@ class FileContext:
             for idstr in event.suppressions:
               active_suppressions.discard(idstr)
           else:
-            raise ValueError("Illegal suppression event {}".format(event.mode))
+            raise ValueError(f"Illegal suppression event {event.mode}")
       if record.spec.idstr in active_suppressions:
         continue
       out.append(record)
@@ -123,7 +130,7 @@ class FileContext:
 
   def writeout(self, outfile):
     for record in self.get_lint():
-      outfile.write("{:s}:{}\n".format(self.infile_path, record))
+      outfile.write(f"{self.infile_path:s}:{record}\n")
 
   def has_lint(self):
     return bool(self.get_lint())
@@ -131,10 +138,10 @@ class FileContext:
 
 class GlobalContext:
   category_names = {
-      "C": "Convention",
-      "E": "Error",
-      "R": "Refactor",
-      "W": "Warning",
+    "C": "Convention",
+    "E": "Error",
+    "R": "Refactor",
+    "W": "Warning",
   }
 
   def __init__(self, outfile):
@@ -161,13 +168,13 @@ class GlobalContext:
 
   def write_summary(self, outfile):
     outfile.write("Summary\n=======\n")
-    outfile.write("files scanned: {:d}\n".format(len(self.file_ctxs)))
+    outfile.write(f"files scanned: {len(self.file_ctxs):d}\n")
     outfile.write("found lint:\n")
 
     lint_counts = self.get_category_counts()
     fieldwidth = max(len(name) for _, name in self.category_names.items())
     fmtstr = "  {:>" + str(fieldwidth) + "s}: {:d}\n"
-    for (category_char, count) in sorted(lint_counts.items()):
+    for category_char, count in sorted(lint_counts.items()):
       category_name = self.category_names[category_char]
       outfile.write(fmtstr.format(category_name, count))
     outfile.write("\n")

@@ -1,10 +1,8 @@
 from cmakelang.parse.argument_nodes import (
-    PositionalParser,
-    StandardArgTree,
+  PositionalParser,
+  StandardArgTree,
 )
-from cmakelang.parse.util import (
-    get_nth_semantic_token
-)
+from cmakelang.parse.util import get_nth_semantic_token
 
 
 def parse_build_name(ctx, tokens, breakstack):
@@ -30,9 +28,9 @@ def parse_exec_program(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/exec_program.html
   """
   kwargs = {
-      "ARGS": PositionalParser("+"),
-      "OUTPUT_VARIABLE": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1)
+    "ARGS": PositionalParser("+"),
+    "OUTPUT_VARIABLE": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
   }
 
   return StandardArgTree.parse(ctx, tokens, 2, kwargs, [], breakstack)
@@ -90,9 +88,7 @@ def parse_install_targets(ctx, tokens, breakstack):
 
   :see: https://cmake.org/cmake/help/latest/command/install_targets.html
   """
-  kwargs = {
-      "RUNTIME_DIRECTORY": PositionalParser(1)
-  }
+  kwargs = {"RUNTIME_DIRECTORY": PositionalParser(1)}
   return StandardArgTree.parse(ctx, tokens, "2+", kwargs, [], breakstack)
 
 
@@ -139,7 +135,7 @@ def parse_subdirs(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/subdirs.html
   """
   kwargs = {
-      "EXCLUDE_FROM_ALL": PositionalParser("+"),
+    "EXCLUDE_FROM_ALL": PositionalParser("+"),
   }
   flags = ["PREORDER"]
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, flags, breakstack)

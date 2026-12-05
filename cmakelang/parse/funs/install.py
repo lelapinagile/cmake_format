@@ -4,13 +4,18 @@ from cmakelang import lex
 from cmakelang.parse.common import KwargBreaker
 from cmakelang.parse.simple_nodes import CommentNode
 from cmakelang.parse.argument_nodes import (
-    KeywordGroupNode, PositionalGroupNode, PositionalParser, StandardArgTree)
+  KeywordGroupNode,
+  PositionalGroupNode,
+  PositionalParser,
+  StandardArgTree,
+)
 from cmakelang.parse.additional_nodes import PatternNode
 from cmakelang.parse.util import (
-    WHITESPACE_TOKENS,
-    get_first_semantic_token,
-    get_normalized_kwarg,
-    should_break)
+  WHITESPACE_TOKENS,
+  get_first_semantic_token,
+  get_normalized_kwarg,
+  should_break,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -22,22 +27,19 @@ def parse_install_targets_sub(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/v3.14/command/install.html#targets
   """
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs='*',
-      kwargs={
-          "DESTINATION": PositionalParser(1),
-          "PERMISSIONS": PositionalParser('+'),
-          "CONFIGURATIONS": PositionalParser('+'),
-          "COMPONENT": PositionalParser(1),
-          "NAMELINK_COMPONENT": PositionalParser(1),
-      },
-      flags=[
-          "OPTIONAL",
-          "EXCLUDE_FROM_ALL",
-          "NAMELINK_ONLY",
-          "NAMELINK_SKIP"
-      ],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='*',
+    kwargs={
+      "DESTINATION": PositionalParser(1),
+      "PERMISSIONS": PositionalParser('+'),
+      "CONFIGURATIONS": PositionalParser('+'),
+      "COMPONENT": PositionalParser(1),
+      "NAMELINK_COMPONENT": PositionalParser(1),
+    },
+    flags=["OPTIONAL", "EXCLUDE_FROM_ALL", "NAMELINK_ONLY", "NAMELINK_SKIP"],
+    breakstack=breakstack,
+  )
 
 
 def parse_install_targets(ctx, tokens, breakstack):
@@ -61,25 +63,27 @@ def parse_install_targets(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/v3.14/command/install.html#targets
   """
   kwargs = {
-      "TARGETS": PositionalParser('+'),
-      "EXPORT": PositionalParser(1),
-      "INCLUDES": PositionalParser('+', flags=["DESTINATION"]),
-      # Common kwargs
-      "DESTINATION": PositionalParser(1),
-      "PERMISSIONS": PositionalParser('+'),
-      "CONFIGURATIONS": PositionalParser('+'),
-      "COMPONENT": PositionalParser(1),
-      "NAMELINK_COMPONENT": PositionalParser(1),
+    "TARGETS": PositionalParser('+'),
+    "EXPORT": PositionalParser(1),
+    "INCLUDES": PositionalParser('+', flags=["DESTINATION"]),
+    # Common kwargs
+    "DESTINATION": PositionalParser(1),
+    "PERMISSIONS": PositionalParser('+'),
+    "CONFIGURATIONS": PositionalParser('+'),
+    "COMPONENT": PositionalParser(1),
+    "NAMELINK_COMPONENT": PositionalParser(1),
   }
-  flags = (
-      "OPTIONAL",
-      "EXCLUDE_FROM_ALL",
-      "NAMELINK_ONLY",
-      "NAMELINK_SKIP"
-  )
+  flags = ("OPTIONAL", "EXCLUDE_FROM_ALL", "NAMELINK_ONLY", "NAMELINK_SKIP")
   designated_kwargs = (
-      "ARCHIVE", "LIBRARY", "RUNTIME", "OBJECTS", "FRAMEWORK",
-      "BUNDLE", "PRIVATE_HEADER", "PUBLIC_HEADER", "RESOURCE"
+    "ARCHIVE",
+    "LIBRARY",
+    "RUNTIME",
+    "OBJECTS",
+    "FRAMEWORK",
+    "BUNDLE",
+    "PRIVATE_HEADER",
+    "PUBLIC_HEADER",
+    "RESOURCE",
   )
 
   # NOTE(josh): from here on, code is essentially StandardArgTree.parse(),
@@ -97,19 +101,19 @@ def parse_install_targets(ctx, tokens, breakstack):
 
   # ARCHIVE, LIBRARY, RUNTIME, subtrees etc only break on the start of
   # another subtree, or on "INCLUDES DESTINATION"
-  subtree_breakstack = breakstack + [KwargBreaker(
-      list(designated_kwargs) + ["INCLUDES"]
-  )]
+  subtree_breakstack = breakstack + [
+    KwargBreaker(list(designated_kwargs) + ["INCLUDES"])
+  ]
 
   # kwargs at this tree depth break on other kwargs or flags
-  kwarg_breakstack = breakstack + [KwargBreaker(
-      list(kwargs.keys()) + list(designated_kwargs) + list(flags)
-  )]
+  kwarg_breakstack = breakstack + [
+    KwargBreaker(list(kwargs.keys()) + list(designated_kwargs) + list(flags))
+  ]
 
   # and flags at this depth break only on kwargs
-  positional_breakstack = breakstack + [KwargBreaker(
-      list(kwargs.keys()) + list(designated_kwargs)
-  )]
+  positional_breakstack = breakstack + [
+    KwargBreaker(list(kwargs.keys()) + list(designated_kwargs))
+  ]
 
   while tokens:
     # Break if the next token belongs to a parent parser, i.e. if it
@@ -125,8 +129,7 @@ def parse_install_targets(ctx, tokens, breakstack):
       continue
 
     # If it's a comment, then add it at the current depth
-    if tokens[0].type in (lex.TokenType.COMMENT,
-                          lex.TokenType.BRACKET_COMMENT):
+    if tokens[0].type in (lex.TokenType.COMMENT, lex.TokenType.BRACKET_COMMENT):
       child = CommentNode()
       tree.children.append(child)
       child.children.append(tokens.pop(0))
@@ -139,13 +142,16 @@ def parse_install_targets(ctx, tokens, breakstack):
     word = get_normalized_kwarg(tokens[0])
     if word in designated_kwargs:
       subtree = KeywordGroupNode.parse(
-          ctx, tokens, word, parse_install_targets, subtree_breakstack)
+        ctx, tokens, word, parse_install_targets, subtree_breakstack
+      )
     elif word in kwargs:
       subtree = KeywordGroupNode.parse(
-          ctx, tokens, word, kwargs[word], kwarg_breakstack)
+        ctx, tokens, word, kwargs[word], kwarg_breakstack
+      )
     else:
       subtree = PositionalGroupNode.parse(
-          ctx, tokens, '+', flags, positional_breakstack)
+        ctx, tokens, '+', flags, positional_breakstack
+      )
 
     assert len(tokens) < ntokens
     tree.children.append(subtree)
@@ -165,23 +171,25 @@ def parse_install_files(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/v3.14/command/install.html#files
   """
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs='*',
-      kwargs={
-          "FILES": PositionalParser('+'),
-          "PROGRAMS": PositionalParser('+'),
-          "TYPE": PositionalParser(1),
-          "DESTINATION": PositionalParser(1),
-          "PERMISSIONS": PositionalParser('+'),
-          "CONFIGURATIONS": PositionalParser('+'),
-          "COMPONENT": PositionalParser(1),
-          "RENAME": PositionalParser(1),
-      },
-      flags=[
-          "OPTIONAL",
-          "EXCLUDE_FROM_ALL",
-      ],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='*',
+    kwargs={
+      "FILES": PositionalParser('+'),
+      "PROGRAMS": PositionalParser('+'),
+      "TYPE": PositionalParser(1),
+      "DESTINATION": PositionalParser(1),
+      "PERMISSIONS": PositionalParser('+'),
+      "CONFIGURATIONS": PositionalParser('+'),
+      "COMPONENT": PositionalParser(1),
+      "RENAME": PositionalParser(1),
+    },
+    flags=[
+      "OPTIONAL",
+      "EXCLUDE_FROM_ALL",
+    ],
+    breakstack=breakstack,
+  )
 
 
 def parse_install_directory(ctx, tokens, breakstack):
@@ -202,27 +210,29 @@ def parse_install_directory(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/v3.14/command/install.html#directory
   """
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs='*',
-      kwargs={
-          "DIRECTORY": PositionalParser('+'),
-          "TYPE": PositionalParser(1),
-          "DESTINATION": PositionalParser(1),
-          "FILE_PERMISSIONS": PositionalParser('+'),
-          "DIRECTORY_PERMISSIONS": PositionalParser('+'),
-          "CONFIGURATIONS": PositionalParser('+'),
-          "COMPONENT": PositionalParser(1),
-          "RENAME": PositionalParser(1),
-          "PATTERN": PatternNode.parse,
-          "REGEX": PatternNode.parse,
-      },
-      flags=[
-          "USER_SOURCE_PERMISSIONS",
-          "OPTIONAL",
-          "MESSAGE_NEVER",
-          "FILES_MATCHING",
-      ],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='*',
+    kwargs={
+      "DIRECTORY": PositionalParser('+'),
+      "TYPE": PositionalParser(1),
+      "DESTINATION": PositionalParser(1),
+      "FILE_PERMISSIONS": PositionalParser('+'),
+      "DIRECTORY_PERMISSIONS": PositionalParser('+'),
+      "CONFIGURATIONS": PositionalParser('+'),
+      "COMPONENT": PositionalParser(1),
+      "RENAME": PositionalParser(1),
+      "PATTERN": PatternNode.parse,
+      "REGEX": PatternNode.parse,
+    },
+    flags=[
+      "USER_SOURCE_PERMISSIONS",
+      "OPTIONAL",
+      "MESSAGE_NEVER",
+      "FILES_MATCHING",
+    ],
+    breakstack=breakstack,
+  )
 
 
 def parse_install_script(ctx, tokens, breakstack):
@@ -235,17 +245,17 @@ def parse_install_script(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/v3.14/command/install.html#custom-installation-logic
   """
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs='*',
-      kwargs={
-          "SCRIPT": PositionalParser(1),
-          "CODE": PositionalParser(1),
-          "COMPONENT": PositionalParser(1),
-      },
-      flags=[
-          "EXCLUDE_FROM_ALL"
-      ],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='*',
+    kwargs={
+      "SCRIPT": PositionalParser(1),
+      "CODE": PositionalParser(1),
+      "COMPONENT": PositionalParser(1),
+    },
+    flags=["EXCLUDE_FROM_ALL"],
+    breakstack=breakstack,
+  )
 
 
 def parse_install_export(ctx, tokens, breakstack):
@@ -263,21 +273,21 @@ def parse_install_export(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/v3.14/command/install.html#installing-exports
   """
   return StandardArgTree.parse(
-      ctx, tokens,
-      npargs='*',
-      kwargs={
-          "EXPORT": PositionalParser(1),
-          "DESTINATION": PositionalParser(1),
-          "NAMESPACE": PositionalParser(1),
-          "FILE": PositionalParser(1),
-          "PERMISSIONS": PositionalParser('+'),
-          "CONFIGURATIONS": PositionalParser('+'),
-          "COMPONENT": PositionalParser(1),
-      },
-      flags=[
-          "EXCLUDE_FROM_ALL"
-      ],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='*',
+    kwargs={
+      "EXPORT": PositionalParser(1),
+      "DESTINATION": PositionalParser(1),
+      "NAMESPACE": PositionalParser(1),
+      "FILE": PositionalParser(1),
+      "PERMISSIONS": PositionalParser('+'),
+      "CONFIGURATIONS": PositionalParser('+'),
+      "COMPONENT": PositionalParser(1),
+    },
+    flags=["EXCLUDE_FROM_ALL"],
+    breakstack=breakstack,
+  )
 
 
 def parse_install(ctx, tokens, breakstack):
@@ -299,24 +309,27 @@ def parse_install(ctx, tokens, breakstack):
   descriminator_token = get_first_semantic_token(tokens)
   if descriminator_token is None:
     logger.warning("Invalid install() command at %s", tokens[0].get_location())
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   descriminator = descriminator_token.spelling.upper()
   parsemap = {
-      "TARGETS": parse_install_targets,
-      "FILES": parse_install_files,
-      "PROGRAMS": parse_install_files,
-      "DIRECTORY": parse_install_directory,
-      "SCRIPT": parse_install_script,
-      "CODE": parse_install_script,
-      "EXPORT": parse_install_export
+    "TARGETS": parse_install_targets,
+    "FILES": parse_install_files,
+    "PROGRAMS": parse_install_files,
+    "DIRECTORY": parse_install_directory,
+    "SCRIPT": parse_install_script,
+    "CODE": parse_install_script,
+    "EXPORT": parse_install_export,
   }
   if descriminator not in parsemap:
-    logger.warning("Invalid install form \"%s\" at %s", descriminator,
-                   tokens[0].location())
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+    logger.warning(
+      "Invalid install form \"%s\" at %s", descriminator, tokens[0].location()
+    )
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   return parsemap[descriminator](ctx, tokens, breakstack)
 
