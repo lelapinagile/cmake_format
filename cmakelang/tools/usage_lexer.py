@@ -5,6 +5,8 @@ import enum
 import logging
 import re
 
+from cmakelang import common
+
 logger = logging.getLogger(__name__)
 
 
@@ -88,7 +90,7 @@ def tokenize_inner(contents):
 
   # Regexes are in priority order. Changing the order may alter the
   # behavior of the lexer
-  scanner = re.Scanner([
+  scanner = common.Scanner([
       # Optional group brackets
       (r"\[", lambda s, t: (TokenType.LSQ_BRACKET, t)),
       (r"\]", lambda s, t: (TokenType.RSQ_BRACKET, t)),

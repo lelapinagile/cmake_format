@@ -132,7 +132,7 @@ def tokenize(contents):
 
   # Regexes are in priority order. Changing the order may alter the
   # behavior of the lexer
-  scanner = re.Scanner([
+  scanner = common.Scanner([
       # double quoted string
       # NOTE(josh): regex borrowed from
       # https://stackoverflow.com/a/37379449/141023

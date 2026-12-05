@@ -1,5 +1,7 @@
 from __future__ import unicode_literals
 
+import re
+
 
 class EnumObject(object):
   """
@@ -129,3 +131,44 @@ class FormatError(Exception):
 
   def __repr__(self):
     return self.msg
+
+
+class Scanner(object):
+  """
+  Replacement for the undocumented ``re.Scanner``.
+
+  ``re.Scanner`` joins every pattern into one big alternation, so groups and
+  backreferences inside a pattern are numbered wrongly, and since Python 3.15
+  it refuses capturing groups outright (python/cpython#140797). This version
+  compiles each pattern on its own and tries them in order at the current
+  position, which gives the same leftmost-first priority without those limits.
+  Lookbehind assertions still see the text before the current position because
+  we use ``pattern.match(string, pos)``.
+  """
+
+  def __init__(self, lexicon, flags=0):
+    self.lexicon = [(re.compile(pattern, flags), action)
+                    for pattern, action in lexicon]
+    self.match = None
+
+  def scan(self, string):
+    """
+    Return ``(tokens, remainder)`` exactly like ``re.Scanner.scan``.
+    """
+    result = []
+    pos = 0
+    end = len(string)
+    while pos < end:
+      for pattern, action in self.lexicon:
+        match = pattern.match(string, pos)
+        if match is not None and match.end() > pos:
+          break
+      else:
+        break
+      if callable(action):
+        self.match = match
+        action = action(self, match.group())
+      if action is not None:
+        result.append(action)
+      pos = match.end()
+    return result, string[pos:]
