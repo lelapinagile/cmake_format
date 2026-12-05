@@ -8,10 +8,11 @@ General Rules
 
 1. Please use ``pylint`` and ``flake8`` to check your code for lint. There are
    config files in the repo.
-2. There is a python ``unittest`` suite in ``cmakelangtests.py``. Run with
-   ``python -Bm cmakelang.tests`` (ensure modified code is on the python
-   path). Alternatively you can use ``cmake`` (``make test``, ``ninja test``,
-   etc) or bazel (``bazel test ...``).
+2. The test suite is collected from ``cmakelang/tests.py``. Install the test
+   dependencies with ``pip install --group test`` (pip 25.1+) or
+   ``uv sync --group test``, then run ``python -m pytest`` from the repository
+   root. The tests are plain ``unittest`` cases, so
+   ``python -m unittest cmakelang.tests`` also still works.
 3. There's an ``autopep8`` config file in the repo as well. Feel free to use
    that to format the code. Note that ``autopep8`` and ``pylint`` disagree
    in a few places so using ``autopep8`` may require some manual edits
