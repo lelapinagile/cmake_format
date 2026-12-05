@@ -34,9 +34,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
       - name: Install test dependencies
-        run: python -m pip install pyyaml jinja2
+        run: |
+          python -m pip install --upgrade "pip>=25.1"
+          python -m pip install --group test
       - name: Run unit tests
-        run: python -m unittest cmakelang.tests -v
+        run: python -m pytest
       - name: Install the package and smoke-test the CLI
         shell: bash
         run: |

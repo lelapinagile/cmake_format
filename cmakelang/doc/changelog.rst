@@ -26,6 +26,7 @@ v0.7.0
 * Remove Python 2 compatibility code (``__future__`` imports, version
   checks, ``super(Cls, self)``, ``io.open``, ``object`` base classes)
 * Document that Python config files are executed, and recommend YAML/JSON
+* Run the test suite with pytest (``python -m pytest``)
 
 -----------
 v0.6 series
