@@ -22,6 +22,7 @@ v0.7.0
   ``cmake-format``, ``cmake-lint`` and ``cmake-parse`` meta packages
 * Add GitHub Actions CI and Trusted Publishing release workflow
 * Add ``.pre-commit-hooks.yaml`` so the repo works as a pre-commit hook
+* Indent the body of ``block()``/``endblock()`` like other flow control
 
 -----------
 v0.6 series

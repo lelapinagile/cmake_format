@@ -12,6 +12,7 @@ from cmakelang.parse.tests import TestCanonicalParse
 
 from cmakelang.command_tests import (
     TestAddCustomCommand,
+    TestBlock,
     TestComment,
     TestConditional,
     TestCustomCommand,

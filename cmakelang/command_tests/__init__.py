@@ -528,6 +528,13 @@ class TestForeach(TestBase):
   kExpectNumSidecarTests = 5
 
 
+class TestBlock(TestBase):
+  """
+  Test various examples of block()/endblock()
+  """
+  kExpectNumSidecarTests = 5
+
+
 class TestInstall(TestBase):
   """
   Test various examples of the install command
