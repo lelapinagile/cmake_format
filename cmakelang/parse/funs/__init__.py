@@ -82,7 +82,7 @@ def get_parse_db():
   for key in ("function", "macro"):
     parse_db[key] = StandardParser("1+")
 
-  for key in ("endfunction", "endmacro"):
+  for key in ("endblock", "endfunction", "endmacro"):
     parse_db[key] = StandardParser("?")
 
   parse_db.update(get_funtree(standard_funs.get_fn_spec()))

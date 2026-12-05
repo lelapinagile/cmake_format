@@ -355,5 +355,145 @@ FUNSPECS = {
       "OUTPUT_VARIABLE": "*",
       "RUN_OUTPUT_VARIABLE": "*"
     }
+  },
+  # NOTE: commands below were added in CMake 3.13 through 4.5. The specs
+  # follow the signatures in `cmake --help-command <name>`.
+  "add_custom_rule": {
+    "pargs": 1,
+    "kwargs": {
+      "BYPRODUCTS": "+",
+      "COMMAND": "+",
+      "CONFIGURATOR": {
+        "kwargs": {
+          "FOR_FILE_SET": 1,
+          "FOR_SOURCE": 1
+        }
+      },
+      "DEPENDS": "+",
+      "DEPFILE": 1,
+      "FROM_RULE": 1,
+      "OUTPUT": "+"
+    }
+  },
+  "add_link_options": {
+    "pargs": "*"
+  },
+  "block": {
+    "kwargs": {
+      "PROPAGATE": "+",
+      "SCOPE_FOR": "+"
+    }
+  },
+  "cmake_diagnostic": {
+    "pargs": "+",
+    "flags": [
+      "NO_RECURSE",
+      "RECURSE"
+    ]
+  },
+  "cmake_file_api": {
+    "kwargs": {
+      "QUERY": {
+        "kwargs": {
+          "API_VERSION": 1,
+          "CACHE": "+",
+          "CMAKEFILES": "+",
+          "CODEMODEL": "+",
+          "TOOLCHAINS": "+"
+        }
+      }
+    }
+  },
+  "cmake_instrumentation": {
+    "kwargs": {
+      "API_VERSION": 1,
+      "CALLBACK": "+",
+      "CUSTOM_CONTENT": 3,
+      "DATA_VERSION": 1,
+      "HOOKS": "+",
+      "OPTIONS": "+"
+    }
+  },
+  "cmake_language": {
+    "pargs": "+"
+  },
+  "cmake_path": {
+    "pargs": "+",
+    "flags": [
+      "LAST_ONLY",
+      "NORMALIZE"
+    ],
+    "kwargs": {
+      "BASE_DIRECTORY": 1,
+      "OUTPUT_VARIABLE": 1
+    }
+  },
+  "cmake_pkg_config": {
+    "pargs": "+",
+    "flags": [
+      "EXACT",
+      "QUIET",
+      "REQUIRED"
+    ],
+    "kwargs": {
+      "ALLOW_SYSTEM_INCLUDES": 1,
+      "ALLOW_SYSTEM_LIBS": 1,
+      "BIND_PC_REQUIRES": "+",
+      "DISABLE_UNINSTALLED": 1,
+      "ENV_MODE": 1,
+      "NAME": 1,
+      "PC_LIBDIR": "+",
+      "PC_PATH": "+",
+      "PC_SYSROOT_DIR": 1,
+      "PREFIX": 1,
+      "STRICTNESS": 1,
+      "SYSTEM_INCLUDE_DIRS": "+",
+      "SYSTEM_LIBRARY_DIRS": "+",
+      "TOP_BUILD_DIR": 1
+    }
+  },
+  "discover_tests": {
+    "flags": [
+      "COMMAND_EXPAND_LISTS"
+    ],
+    "kwargs": {
+      "BUILD_DEPENDS": "+",
+      "COMMAND": "+",
+      "CONFIGURATIONS": "+",
+      "DISCOVERY_ARGS": "+",
+      "DISCOVERY_MATCH": 1,
+      "DISCOVERY_PROPERTIES": "+",
+      "TEST_ARGS": "+",
+      "TEST_NAME": 1,
+      "TEST_PROPERTIES": "+"
+    }
+  },
+  "target_link_directories": {
+    "flags": [
+      "BEFORE"
+    ],
+    "kwargs": {
+      "INTERFACE": "+",
+      "PRIVATE": "+",
+      "PUBLIC": "+"
+    }
+  },
+  "target_link_options": {
+    "flags": [
+      "BEFORE"
+    ],
+    "kwargs": {
+      "INTERFACE": "+",
+      "PRIVATE": "+",
+      "PUBLIC": "+"
+    }
+  },
+  "target_precompile_headers": {
+    "kwargs": {
+      "INTERFACE": "+",
+      "PRIVATE": "+",
+      "PUBLIC": "+",
+      "REUSE_FROM": 1
+    }
   }
 }
