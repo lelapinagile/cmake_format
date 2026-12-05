@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=R1708
-from __future__ import unicode_literals
 import unittest
 
 from cmakelang import configuration
@@ -80,7 +78,7 @@ class TestCanonicalParse(unittest.TestCase):
   """
 
   def __init__(self, *args, **kwargs):
-    super(TestCanonicalParse, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.config = configuration.Configuration()
     parse_db = parse.funs.get_parse_db()
     self.parse_ctx = parse.ParseContext(parse_db)

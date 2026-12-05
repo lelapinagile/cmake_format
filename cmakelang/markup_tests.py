@@ -1,17 +1,16 @@
-from __future__ import unicode_literals
 import unittest
 
 from cmakelang.format import __main__
 from cmakelang import markup
 
 
-class MockMarkupConfig(object):
+class MockMarkupConfig:
   def __init__(self, fence_pattern, ruler_pattern):
     self.fence_pattern = fence_pattern
     self.ruler_pattern = ruler_pattern
 
 
-class MockRootConfig(object):
+class MockRootConfig:
   def __init__(self, fence_pattern, ruler_pattern):
     self.markup = MockMarkupConfig(fence_pattern, ruler_pattern)
 

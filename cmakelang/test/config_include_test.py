@@ -2,10 +2,7 @@
 Test the include mechanism for loading configs
 """
 
-from __future__ import print_function
-from __future__ import unicode_literals
 
-import io
 import os
 import shutil
 import tempfile
@@ -27,13 +24,13 @@ class TestConfigInclude(unittest.TestCase):
 
   def test_single_include(self):
     outpath = os.path.join(self.outdir, "config-2.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 var_a = "hello"
       """)
 
     outpath = os.path.join(self.outdir, "config-1.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 include = ["config-2.py"]
 var_b = "world"
@@ -45,20 +42,20 @@ var_b = "world"
 
   def test_nested_include(self):
     outpath = os.path.join(self.outdir, "config-3.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 var_a = "hello"
       """)
 
     outpath = os.path.join(self.outdir, "config-2.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 include = ["config-3.py"]
 var_b = "world"
       """)
 
     outpath = os.path.join(self.outdir, "config-1.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 include = ["config-2.py"]
 var_c = "foobar"
@@ -73,13 +70,13 @@ var_c = "foobar"
     subdir_path = os.path.join(self.outdir, "subdir")
     os.makedirs(subdir_path)
     outpath = os.path.join(subdir_path, "config-2.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 var_a = "hello"
       """)
 
     outpath = os.path.join(self.outdir, "config-1.py")
-    with io.open(outpath, "w") as outfile:
+    with open(outpath, "w") as outfile:
       outfile.write("""
 include = ["subdir/config-2.py"]
 var_b = "world"

@@ -16,7 +16,7 @@ CacheTuple = collections.namedtuple(
 
 class SetFnNode(ArgGroupNode):
   def __init__(self):
-    super(SetFnNode, self).__init__()
+    super().__init__()
     self.varname = None
     self.value_group = None
     self.cache = None

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 """
 Parse cmake listfiles and format them nicely.
@@ -13,7 +12,6 @@ file it finds with a filename that matches '\\.?cmake-format(.yaml|.json|.py)'.
 cmake-format can spit out the default configuration for you as starting point
 for customization. Run with `--dump-config [yaml|json|python]`.
 """
-from __future__ import unicode_literals
 
 import argparse
 import collections
@@ -74,8 +72,6 @@ def dump_markup(nodes, config, outfile=None, indent=None):
     #   outfile.write('├─ ')
 
     noderep = repr(node)
-    if sys.version_info[0] < 3:
-      noderep = getattr(noderep, 'decode')('utf-8')
 
     if node.node_type is NodeType.COMMENT:
       outfile.write(noderep)
@@ -219,7 +215,7 @@ def load_yaml(config_file):
 
 def exec_pyconfig(configfile_path):
   _global = config_util.ExecGlobal(configfile_path)
-  with io.open(configfile_path, 'r', encoding='utf-8') as infile:
+  with open(configfile_path, 'r', encoding='utf-8') as infile:
     # pylint: disable=exec-used
     exec(infile.read(), _global)
   _global.pop("__builtins__", None)
@@ -234,13 +230,13 @@ def try_get_configdict(configfile_path):
   sentinel to indicate the file format?
   """
   try:
-    with io.open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, 'r', encoding='utf-8') as config_file:
       return json.load(config_file)
   except:  # pylint: disable=bare-except
     pass
 
   try:
-    with io.open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, 'r', encoding='utf-8') as config_file:
       return load_yaml(config_file)
   except:  # pylint: disable=bare-except
     pass
@@ -269,7 +265,7 @@ def get_one_config_dict(configfile_path):
     # pedantic
     if os.stat(configfile_path).st_size == 0:
       return {}
-    with io.open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, 'r', encoding='utf-8') as config_file:
       try:
         return json.load(config_file)
       except ValueError as ex:
@@ -279,7 +275,7 @@ def get_one_config_dict(configfile_path):
         raise common.UserError(message)
 
   if configfile_path.endswith('.yaml'):
-    with io.open(configfile_path, 'r', encoding='utf-8') as config_file:
+    with open(configfile_path, 'r', encoding='utf-8') as config_file:
       try:
         return load_yaml(config_file)
       except ValueError as ex:
@@ -360,7 +356,7 @@ def yaml_odict_handler(dumper, value):
   """
   Represent ordered dictionaries as yaml maps.
   """
-  return dumper.represent_mapping(u'tag:yaml.org,2002:map', value)
+  return dumper.represent_mapping('tag:yaml.org,2002:map', value)
 
 
 def yaml_register_odict(dumper):
@@ -511,10 +507,10 @@ def onefile_main(infile_path, args, argparse_dict):
     return
 
   if infile_path == '-':
-    infile = io.open(os.dup(sys.stdin.fileno()),
+    infile = open(os.dup(sys.stdin.fileno()),
                      mode='r', encoding=cfg.encode.input_encoding, newline='')
   else:
-    infile = io.open(
+    infile = open(
         infile_path, 'r', encoding=cfg.encode.input_encoding, newline='')
   with infile:
     intext = infile.read()
@@ -537,21 +533,17 @@ def onefile_main(infile_path, args, argparse_dict):
       logger.debug("No delta for %s", infile_path)
       return
     tempfile_path = infile_path + ".cmf-temp"
-    outfile = io.open(
+    outfile = open(
         tempfile_path, 'w', encoding=cfg.encode.output_encoding, newline='')
   else:
     if args.outfile_path == '-':
-      # NOTE(josh): The behavior of sys.stdout is different in python2 and
-      # python3. sys.stdout is opened in 'w' mode which means that write()
-      # takes strings in python2 and python3 and, in particular, in python3
-      # it does not take byte arrays. io.StreamWriter will write to
-      # it with byte arrays (assuming it was opened with 'wb'). So we use
-      # io.open instead of open in this case
-      outfile = io.open(
+      # NOTE: reopen stdout's file descriptor so the configured output
+      # encoding and newline handling apply.
+      outfile = open(
           os.dup(sys.stdout.fileno()),
           mode='w', encoding=cfg.encode.output_encoding, newline='')
     else:
-      outfile = io.open(
+      outfile = open(
           args.outfile_path, 'w', encoding=cfg.encode.output_encoding,
           newline='')
 

@@ -1,9 +1,8 @@
-from __future__ import unicode_literals
 
 import re
 
 
-class EnumObject(object):
+class EnumObject:
   """
   Simple enumeration base. Design inspired by clang python bindings
   BaseEnumeration. Subclasses must provide class member _id_map.
@@ -102,7 +101,7 @@ class UserError(Exception):
      config error, input error, etc."""
 
   def __init__(self, msg=None):
-    super(UserError, self).__init__()
+    super().__init__()
     self.msg = msg
 
   def __repr__(self):
@@ -114,7 +113,7 @@ class InternalError(Exception):
      with the code itself."""
 
   def __init__(self, msg=None):
-    super(InternalError, self).__init__()
+    super().__init__()
     self.msg = msg
 
   def __repr__(self):
@@ -126,14 +125,14 @@ class FormatError(Exception):
      exit with nonzero status code."""
 
   def __init__(self, msg=None):
-    super(FormatError, self).__init__()
+    super().__init__()
     self.msg = msg
 
   def __repr__(self):
     return self.msg
 
 
-class Scanner(object):
+class Scanner:
   """
   Replacement for the undocumented ``re.Scanner``.
 

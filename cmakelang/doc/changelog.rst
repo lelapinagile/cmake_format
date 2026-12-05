@@ -23,6 +23,8 @@ v0.7.0
 * Add GitHub Actions CI and Trusted Publishing release workflow
 * Add ``.pre-commit-hooks.yaml`` so the repo works as a pre-commit hook
 * Indent the body of ``block()``/``endblock()`` like other flow control
+* Remove Python 2 compatibility code (``__future__`` imports, version
+  checks, ``super(Cls, self)``, ``io.open``, ``object`` base classes)
 
 -----------
 v0.6 series

@@ -1,8 +1,5 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=too-many-lines
 
-from __future__ import print_function
-from __future__ import unicode_literals
 import contextlib
 import io
 import logging
@@ -212,7 +209,7 @@ def get_pathstr(node_path):
   return "/".join(names)
 
 
-class Cursor(object):
+class Cursor:
   """
   Lightweight class to encode integer positions in a 2d grid.
 
@@ -273,7 +270,7 @@ class Cursor(object):
     return Cursor(*self)
 
 
-class StackContext(object):
+class StackContext:
   """
   Aggregate information about the current stack. This object is passed down
   through all of the nested :code:`reflow()` function calls.
@@ -295,7 +292,7 @@ class StackContext(object):
     self.node_path.pop(-1)
 
 
-class AssertTypeDescriptor(object):
+class AssertTypeDescriptor:
   def __init__(self, assert_type, hidden_name):
     self._assert_type = assert_type
     self._hidden_name = hidden_name
@@ -308,7 +305,7 @@ class AssertTypeDescriptor(object):
     setattr(obj, self._hidden_name, value)
 
 
-class LayoutNode(object):
+class LayoutNode:
   """
   An element in the format/layout tree. The structure of the layout tree
   mirrors that of the parse tree. We could store this info the nodes of the
@@ -792,7 +789,7 @@ class StatementNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(StatementNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._layout_passes = [
         (0, False),
         (1, True),
@@ -803,7 +800,7 @@ class StatementNode(LayoutNode):
     ]
 
   def reflow(self, stack_context, cursor, _=0):  # pylint: disable=unused-argument
-    return super(StatementNode, self).reflow(
+    return super().reflow(
         stack_context, cursor,
         max(passno for passno, _ in self._layout_passes))
 
@@ -985,7 +982,7 @@ class StatementNode(LayoutNode):
   def write(self, config, ctx):
     if not ctx.is_active():
       return
-    super(StatementNode, self).write(config, ctx)
+    super().write(config, ctx)
 
 
 class AtWordStatementNode(LayoutNode):
@@ -995,13 +992,13 @@ class AtWordStatementNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(AtWordStatementNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._layout_passes = [
         (0, False),
     ]
 
   def reflow(self, stack_context, cursor, _=0):  # pylint: disable=unused-argument
-    return super(AtWordStatementNode, self).reflow(
+    return super().reflow(
         stack_context, cursor,
         max(passno for passno, _ in self._layout_passes))
 
@@ -1050,7 +1047,7 @@ class AtWordStatementNode(LayoutNode):
   def write(self, config, ctx):
     if not ctx.is_active():
       return
-    super(AtWordStatementNode, self).write(config, ctx)
+    super().write(config, ctx)
 
 
 class KwargGroupNode(LayoutNode):
@@ -1059,7 +1056,7 @@ class KwargGroupNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(KwargGroupNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._layout_passes = [
         (0, False),
         (1, False),
@@ -1200,7 +1197,7 @@ class PargGroupNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(PargGroupNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._max_pargs_hwrap = None
     self._layout_passes = [
         (0, False),
@@ -1223,7 +1220,7 @@ class PargGroupNode(LayoutNode):
         self.pnode.sortable):
       self._children = sort_arguments(self._children)
 
-    super(PargGroupNode, self).lock(config, stmt_depth)
+    super().lock(config, stmt_depth)
 
     self._max_pargs_hwrap = config.format.max_pargs_hwrap
     if (isinstance(self.pnode, PositionalGroupNode)
@@ -1355,7 +1352,7 @@ class ArgGroupNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(ArgGroupNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._max_subgroups_hwrap = None
     self._layout_passes = [
         (0, False),
@@ -1367,7 +1364,7 @@ class ArgGroupNode(LayoutNode):
     ]
 
   def lock(self, config, stmt_depth=0):
-    super(ArgGroupNode, self).lock(config, stmt_depth)
+    super().lock(config, stmt_depth)
     self._max_subgroups_hwrap = config.format.max_subgroups_hwrap
     if (hasattr(self.pnode, "cmdspec")
         and getattr(self.pnode, "cmdspec") is not None
@@ -1467,7 +1464,7 @@ class ArgGroupNode(LayoutNode):
   def write(self, config, ctx):
     if not ctx.is_active():
       return
-    super(ArgGroupNode, self).write(config, ctx)
+    super().write(config, ctx)
 
 
 class ParenGroupNode(LayoutNode):
@@ -1477,7 +1474,7 @@ class ParenGroupNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(ParenGroupNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._layout_passes = [
         (0, False),
         (1, False),
@@ -1575,7 +1572,7 @@ class ParenGroupNode(LayoutNode):
   def write(self, config, ctx):
     if not ctx.is_active():
       return
-    super(ParenGroupNode, self).write(config, ctx)
+    super().write(config, ctx)
 
 
 class BodyNode(LayoutNode):
@@ -1661,7 +1658,7 @@ class CommentNode(LayoutNode):
   """
 
   def __init__(self, pnode):
-    super(CommentNode, self).__init__(pnode)
+    super().__init__(pnode)
     self._lines = []
 
   def is_tag(self):
@@ -1798,10 +1795,7 @@ def dump_tree(nodes, outfile=None, indent=None):
     else:
       outfile.write('├─ ')
 
-    if sys.version_info[0] < 3:
-      outfile.write(repr(node).decode('utf-8'))
-    else:
-      outfile.write(repr(node))
+    outfile.write(repr(node))
     outfile.write('\n')
 
     if not hasattr(node, 'children'):
@@ -1834,17 +1828,11 @@ def dump_tree_upto(nodes, history, outfile=None, indent=None):
     if history[0] is node:
       # ANSI red
       outfile.write("\u001b[31m")
-      if sys.version_info[0] < 3:
-        outfile.write(repr(node).decode('utf-8'))
-      else:
-        outfile.write(repr(node))
+      outfile.write(repr(node))
       # ANSI reset
       outfile.write("\u001b[0m")
     else:
-      if sys.version_info[0] < 3:
-        outfile.write(repr(node).decode('utf-8'))
-      else:
-        outfile.write(repr(node))
+      outfile.write(repr(node))
     outfile.write('\n')
 
     if not hasattr(node, 'children'):
@@ -1907,7 +1895,7 @@ def test_string(nodes, indent=None, increment=None):
   return outfile.getvalue()
 
 
-class CursorFile(object):
+class CursorFile:
   def __init__(self, config):
     self._fobj = io.StringIO()
     self._cursor = Cursor(0, 0)
@@ -1935,8 +1923,6 @@ class CursorFile(object):
     self._cursor = cursor
 
   def write_at(self, cursor, text):
-    if sys.version_info[0] < 3 and isinstance(text, str):
-      text = text.decode('utf-8')
     self.assert_lt(cursor)
 
     rows = (cursor[0] - self._cursor[0])
@@ -1964,8 +1950,6 @@ class CursorFile(object):
       self._cursor[1] += len(line)
 
   def write(self, copy_text):
-    if sys.version_info[0] < 3 and isinstance(copy_text, str):
-      copy_text = copy_text.decode('utf-8')
     self._fobj.write(copy_text)
 
     if '\n' not in copy_text:
@@ -1978,7 +1962,7 @@ class CursorFile(object):
     return self._fobj.getvalue() + self._config.format.endl
 
 
-class WriteContext(object):
+class WriteContext:
   """
   Global state for the writing functions
   """
@@ -1987,8 +1971,6 @@ class WriteContext(object):
     # The offset within the sourcefile of the end of the offswitch token
 
     self.offswitch_location = None
-    if sys.version_info[0] < 3:
-      assert isinstance(infile_content, unicode)
 
     # NOTE(josh): must be BytesIO because we use byte-offsets for raw
     # transcription (i.e. between cmake-format: off and cmake-format: on)

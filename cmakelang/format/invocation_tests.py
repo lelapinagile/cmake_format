@@ -1,7 +1,5 @@
-from __future__ import unicode_literals
 import contextlib
 import difflib
-import io
 import os
 import shutil
 import subprocess
@@ -13,7 +11,7 @@ import tempfile
 class TestInvocations(unittest.TestCase):
 
   def __init__(self, *args, **kwargs):
-    super(TestInvocations, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.tempdir = None
     self.tempconfig = None
 
@@ -42,10 +40,7 @@ class TestInvocations(unittest.TestCase):
   @contextlib.contextmanager
   def subTest(self, msg=None, **params):
     # pylint: disable=no-member
-    if sys.version_info < (3, 4, 0):
-      yield None
-    else:
-      yield super(TestInvocations, self).subTest(msg=msg, **params)
+    yield super().subTest(msg=msg, **params)
 
   def tearDown(self):
     shutil.rmtree(self.tempdir)
@@ -59,15 +54,15 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    with io.open(os.path.join(self.tempdir, 'test_out.cmake'), 'wb') as outfile:
+    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'wb') as outfile:
       subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
                              infile_path], stdout=outfile, cwd=self.tempdir,
                             env=self.env)
 
-    with io.open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
+    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
                  encoding='utf8') as infile:
       actual_text = infile.read()
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -88,10 +83,10 @@ class TestInvocations(unittest.TestCase):
                            '-o', os.path.join(self.tempdir, 'test_out.cmake'),
                            infile_path], cwd=self.tempdir, env=self.env)
 
-    with io.open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
+    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
                  encoding='utf8') as infile:
       actual_text = infile.read()
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -117,9 +112,9 @@ class TestInvocations(unittest.TestCase):
     subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
                            '-i', tmpfile_path], cwd=self.tempdir, env=self.env)
 
-    with io.open(os.path.join(tmpfile_path), 'r', encoding='utf8') as infile:
+    with open(os.path.join(tmpfile_path), 'r', encoding='utf8') as infile:
       actual_text = infile.read()
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -160,7 +155,7 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    with io.open(infile_path, 'r', encoding='utf-8', newline='') as infile:
+    with open(infile_path, 'r', encoding='utf-8', newline='') as infile:
       input_bytes = infile.read().encode('utf-8')
 
     # NOTE: subprocess.run with input= works on all platforms; the previous
@@ -173,7 +168,7 @@ class TestInvocations(unittest.TestCase):
       # stdout is a text stream on Windows and may translate newlines
       actual_text = actual_text.replace('\r\n', '\n')
 
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -212,11 +207,11 @@ class TestInvocations(unittest.TestCase):
          infile_path],
         cwd=self.tempdir, env=self.env)
 
-    with io.open(os.path.join(self.tempdir, 'test_latin1_out.cmake'), 'r',
+    with open(os.path.join(self.tempdir, 'test_latin1_out.cmake'), 'r',
                  encoding='latin1') as infile:
       actual_text = infile.read()
 
-    with io.open(expectfile_path, 'r', encoding='latin1') as infile:
+    with open(expectfile_path, 'r', encoding='latin1') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -237,10 +232,10 @@ class TestInvocations(unittest.TestCase):
                            '-o', os.path.join(self.tempdir, 'test_out.cmake'),
                            infile_path], cwd=self.tempdir, env=self.env)
 
-    with io.open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
+    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
                  encoding='utf8') as infile:
       actual_text = infile.read()
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -265,10 +260,10 @@ class TestInvocations(unittest.TestCase):
         '-o', os.path.join(self.tempdir, 'test_out.cmake'),
         infile_path], cwd=self.tempdir, env=self.env)
 
-    with io.open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
+    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
                  encoding='utf8') as infile:
       actual_text = infile.read()
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),
@@ -293,10 +288,10 @@ class TestInvocations(unittest.TestCase):
         '-o', os.path.join(self.tempdir, 'test_out.cmake'),
         infile_path], cwd=self.tempdir, env=self.env)
 
-    with io.open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
+    with open(os.path.join(self.tempdir, 'test_out.cmake'), 'r',
                  encoding='utf8') as infile:
       actual_text = infile.read()
-    with io.open(expectfile_path, 'r', encoding='utf8') as infile:
+    with open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()
 
     delta_lines = list(difflib.unified_diff(expected_text.split('\n'),

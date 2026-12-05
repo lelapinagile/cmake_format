@@ -3,7 +3,6 @@ Generate stubs for missing parsers
 """
 
 import argparse
-import io
 import os
 import subprocess
 import sys
@@ -46,7 +45,7 @@ def main():
   if outfile_path == "-":
     outfile_path = os.dup(sys.stdout.fileno())
 
-  with io.open(outfile_path, "w", encoding="utf-8") as outfile:
+  with open(outfile_path, "w", encoding="utf-8") as outfile:
     for command in missing_commands:
       outfile.write(TEMPLATE.format(command))
 

@@ -1,12 +1,8 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=too-many-lines
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 from operator import itemgetter as _itemgetter
 import re
-import sys
 
 from cmakelang import lex
 from cmakelang.common import UserError, InternalError
@@ -16,10 +12,7 @@ logger = logging.getLogger(__name__)
 ZERO_OR_MORE = '*'
 ONE_OR_MORE = '+'
 
-if sys.version_info[0] < 3:
-  STRING_TYPES = (str, unicode)
-else:
-  STRING_TYPES = (str,)
+STRING_TYPES = (str,)
 
 IMPLICIT_PARG_TYPES = STRING_TYPES + (int,)
 
@@ -462,7 +455,7 @@ def parse_pspec(pargs, flags):
   return out
 
 
-class CommandSpec(object):
+class CommandSpec:
   """
   A command specification is composed of a sequence of positional argument
   specifications, and a dictionary mapping keyword arguments to (nested)
@@ -471,7 +464,7 @@ class CommandSpec(object):
 
   def __init__(self, name, pargs=None, flags=None, kwargs=None, spelling=None,
                max_subgroups_hwrap=None, always_wrap=None):
-    super(CommandSpec, self).__init__()
+    super().__init__()
     scalar_types = (int,) + STRING_TYPES
 
     self.name = name

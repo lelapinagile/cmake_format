@@ -1,12 +1,9 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=R1708
-from __future__ import unicode_literals
 
 import io
 import logging
 import os
 import re
-import sys
 import unittest
 
 from cmakelang import configuration
@@ -89,7 +86,7 @@ def snake_to_camel(camelstr, upper=False):
 
 class TestBase(unittest.TestCase):
   def __init__(self, *args):
-    super(TestBase, self).__init__(*args)
+    super().__init__(*args)
     self.config = configuration.Configuration()
 
   def execute_test(self, test_name, test_body, expect_list):
@@ -148,7 +145,7 @@ def iter_testfiles():
 
 
 def iter_tests_from_file(filepath):
-  with io.open(filepath, "r", newline='') as infile:
+  with open(filepath, "r", newline='') as infile:
     # Split lines but if the final newline is missing then preserve that fact
     items = re.split("(\n)", infile.read())
     lines = []
@@ -193,10 +190,6 @@ def iter_tests_from_file(filepath):
 def make_test_fun(test_name, test_body, expect_list):
   def test_fun(self):
     self.execute_test(test_name, test_body, expect_list)
-  if sys.version_info < (3, 0, 0):
-    # In python 2.7 test_name is a unicode object. We need to convert it to
-    # a string.
-    test_name = test_name.encode("utf-8")
   test_fun.__name__ = test_name
   test_fun.__doc__ = " ".join(test_name.split("_")[1:])
   return test_fun

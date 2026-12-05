@@ -1,13 +1,10 @@
-# -*- coding: utf-8 -*-
 """
 Parse cmake listfiles, find function and macro declarations, and generate
 parsers for them.
 """
-from __future__ import print_function, unicode_literals
 
 import argparse
 import collections
-import io
 import json
 import logging
 import os
@@ -55,7 +52,7 @@ def find_statements_in_subtree(subtree, funnames):
         queue.append(child)
 
 
-class VarSub(object):
+class VarSub:
   def __init__(self, variables):
     self._vars = variables
 
@@ -252,7 +249,7 @@ def main():
       infile_path = os.dup(sys.stdin.fileno())
 
     try:
-      infile = io.open(
+      infile = open(
           infile_path, mode='r', encoding=cfg.encode.input_encoding, newline='')
     except (IOError, OSError):
       logger.error("Failed to open %s for read", infile_path)
@@ -273,7 +270,7 @@ def main():
       logger.warning('While processing %s', infile_path)
       raise
 
-  outfile = io.open(outfile_arg, mode='w', encoding="utf-8", newline='')
+  outfile = open(outfile_arg, mode='w', encoding="utf-8", newline='')
   if args.output_format == "json":
     json.dump(outdict, outfile, indent=2)
   elif args.output_format == "yaml":

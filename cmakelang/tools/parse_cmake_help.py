@@ -8,10 +8,8 @@ TODO(josh): `cmake --help-commandplist` to get a list of builtin commands
 that we can generate parsers for.
 """
 
-from __future__ import print_function, unicode_literals
 
 import argparse
-import io
 import logging
 import os
 import re
@@ -66,7 +64,7 @@ def get_properties(args, jenv):
 
   if args.outfile == "-":
     args.outfile = os.dup(sys.stdout.fileno())
-  with io.open(args.outfile, "w", encoding="utf-8") as outfile:
+  with open(args.outfile, "w", encoding="utf-8") as outfile:
     outfile.write(content)
     outfile.write("\n")
 
@@ -87,7 +85,7 @@ def get_variables(args, jenv):
 
   if args.outfile == "-":
     args.outfile = os.dup(sys.stdout.fileno())
-  with io.open(args.outfile, "w", encoding="utf-8") as outfile:
+  with open(args.outfile, "w", encoding="utf-8") as outfile:
     outfile.write(content)
     outfile.write("\n")
 

@@ -22,10 +22,6 @@ def make_test_fun(testname, filepath):
           cwd=ROOTDIR, stdout=outfile)
     testcase.assertNotEqual(2, result)
 
-  if sys.version_info < (3, 0, 0):
-    # In python 2.7 test_name is a unicode object. We need to convert it to
-    # a string.
-    testname = testname.encode("utf-8")
   test_fun.__name__ = testname
   test_fun.__doc__ = " ".join(testname.split("_")[1:])
   return test_fun

@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 """
 Functions for parsing comments in markup
 """
-from __future__ import unicode_literals
 import math
 import textwrap
 import re
@@ -42,7 +40,7 @@ CommentType.FENCE = CommentType(6)
 CommentType.VERBATIM = CommentType(7)
 
 
-class CommentItem(object):
+class CommentItem:
 
   def __init__(self, kind):
     self.kind = kind

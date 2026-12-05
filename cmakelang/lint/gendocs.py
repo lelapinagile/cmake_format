@@ -1,12 +1,9 @@
-# -*- coding: utf-8 -*-
 """
 Generate linter documentation page
 """
 
-from __future__ import unicode_literals
 
 import argparse
-import io
 import logging
 import os
 import sys
@@ -119,10 +116,10 @@ def main():
     args.outfile_path = '-'
 
   if args.outfile_path == '-':
-    outfile = io.open(os.dup(sys.stdout.fileno()),
+    outfile = open(os.dup(sys.stdout.fileno()),
                       mode='w', encoding="utf-8", newline='')
   else:
-    outfile = io.open(args.outfile_path, 'w', encoding="utf-8", newline='')
+    outfile = open(args.outfile_path, 'w', encoding="utf-8", newline='')
 
   if args.command == "reference":
     gen_reference(outfile)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Parse cmake listfiles and re-emit them with semantic annotations in HTML.
 
@@ -9,10 +8,8 @@ and the same file can be used for both programs.
 cmake-format can spit out the default configuration for you as starting point
 for customization. Run with `--dump-config [yaml|json|python]`.
 """
-from __future__ import unicode_literals
 
 import argparse
-import io
 import logging
 import os
 import sys
@@ -148,26 +145,22 @@ def main():
 
     cfg = configuration.Configuration(**config_dict)
     if args.outfile_path == '-':
-      # NOTE(josh): The behavior or sys.stdout is different in python2 and
-      # python3. sys.stdout is opened in 'w' mode which means that write()
-      # takes strings in python2 and python3 and, in particular, in python3
-      # it does not take byte arrays. io.StreamWriter will write to
-      # it with byte arrays (assuming it was opened with 'wb'). So we use
-      # io.open instead of open in this case
-      outfile = io.open(
+      # NOTE: reopen stdout's file descriptor so the configured output
+      # encoding and newline handling apply.
+      outfile = open(
           os.dup(sys.stdout.fileno()),
           mode='w', encoding=cfg.encode.output_encoding, newline='')
     else:
-      outfile = io.open(
+      outfile = open(
           args.outfile_path, 'w', encoding=cfg.encode.output_encoding,
           newline='')
 
     if infile_path == '-':
-      infile = io.open(
+      infile = open(
           os.dup(sys.stdin.fileno()),
           mode='r', encoding=cfg.encode.input_encoding, newline='')
     else:
-      infile = io.open(infile_path, 'r', encoding=cfg.encode.input_encoding)
+      infile = open(infile_path, 'r', encoding=cfg.encode.input_encoding)
 
     try:
       with infile:

@@ -1,4 +1,3 @@
-from __future__ import unicode_literals
 
 import logging
 import re
@@ -342,7 +341,7 @@ class FormattingConfig(ConfigObject):
   )
 
   def __init__(self, **kwargs):
-    super(FormattingConfig, self).__init__(**kwargs)
+    super().__init__(**kwargs)
     self.endl = None
 
   @property
@@ -395,7 +394,7 @@ class ParseConfig(ConfigObject):
     self.fn_spec = parse_util.CommandSpec("<root>")
     self.vartags_ = []
     self.proptags_ = []
-    super(ParseConfig, self).__init__(**kwargs)
+    super().__init__(**kwargs)
 
   def _update_derived(self):
     if self.additional_commands is not None:
@@ -439,7 +438,7 @@ class MiscConfig(ConfigObject):
 
   def __init__(self, **kwargs):  # pylint: disable=W0613
     self.per_command_ = {}
-    super(MiscConfig, self).__init__(**kwargs)
+    super().__init__(**kwargs)
 
 
 class Configuration(ConfigObject):

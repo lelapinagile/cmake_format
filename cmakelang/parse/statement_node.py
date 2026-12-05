@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=W0613
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 
@@ -19,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 class FunctionNameNode(TreeNode):
   def __init__(self):
-    super(FunctionNameNode, self).__init__(NodeType.FUNNAME)
+    super().__init__(NodeType.FUNNAME)
     self.token = None
 
   @classmethod
@@ -34,7 +31,7 @@ class StatementNode(TreeNode):
   """Parent node of a statement subtree."""
 
   def __init__(self):
-    super(StatementNode, self).__init__(NodeType.STATEMENT)
+    super().__init__(NodeType.STATEMENT)
     self.funnode = None
     self.argtree = None
     self.cmdspec = None
@@ -128,7 +125,7 @@ class StatementNode(TreeNode):
 
 class AtWordNode(TreeNode):
   def __init__(self):
-    super(AtWordNode, self).__init__(NodeType.ATWORD)
+    super().__init__(NodeType.ATWORD)
     self.token = None
 
   @classmethod
@@ -143,7 +140,7 @@ class AtWordStatementNode(TreeNode):
   """Parent node of a statement subtree."""
 
   def __init__(self):
-    super(AtWordStatementNode, self).__init__(NodeType.ATWORDSTATEMENT)
+    super().__init__(NodeType.ATWORDSTATEMENT)
     self.atword_node = None
 
   @classmethod

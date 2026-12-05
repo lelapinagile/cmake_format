@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=too-many-lines
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 
@@ -61,7 +58,7 @@ FlowType.MACRO = FlowType(4)
 FlowType.BLOCK = FlowType(5)
 
 
-class TreeNode(object):
+class TreeNode:
   """
   A node in the full-syntax-tree.
   """
@@ -128,7 +125,7 @@ class TreeNode(object):
     return self.get_tokens(out, kind="semantic")
 
 
-class ParenBreaker(object):
+class ParenBreaker:
   """
   Callable that returns true if the supplied token is a right parenthential
   """
@@ -137,7 +134,7 @@ class ParenBreaker(object):
     return token.type == lex.TokenType.RIGHT_PAREN
 
 
-class KwargBreaker(object):
+class KwargBreaker:
   """
   Callable that returns true if the supplied token is in the list of keywords,
   ignoring case.

@@ -1,10 +1,7 @@
-# -*- coding: utf-8 -*-
-from __future__ import unicode_literals
 
 import contextlib
 import logging
 import unittest
-import sys
 
 from cmakelang.format import __main__
 from cmakelang import configuration
@@ -95,7 +92,7 @@ class TestCanonicalLayout(unittest.TestCase):
   """
 
   def __init__(self, *args, **kwargs):
-    super(TestCanonicalLayout, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.config = configuration.Configuration()
     parse_db = parse.funs.get_parse_db()
     self.parse_ctx = parse.ParseContext(parse_db)
@@ -119,10 +116,7 @@ class TestCanonicalLayout(unittest.TestCase):
   @contextlib.contextmanager
   def subTest(self, msg=None, **params):
     # pylint: disable=no-member
-    if sys.version_info < (3, 4, 0):
-      yield None
-    else:
-      yield super(TestCanonicalLayout, self).subTest(msg=msg, **params)
+    yield super().subTest(msg=msg, **params)
 
   def do_layout_test(self, input_str, expect_tree, strip_len=6):
     """

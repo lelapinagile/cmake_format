@@ -1,5 +1,4 @@
 # pylint: disable=bad-continuation
-from __future__ import unicode_literals
 import unittest
 
 from cmakelang.command_tests import TestBase

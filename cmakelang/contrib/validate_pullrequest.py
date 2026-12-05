@@ -6,7 +6,6 @@ import logging
 import os
 import unittest
 import subprocess
-import sys
 import tempfile
 
 
@@ -138,8 +137,6 @@ class TestContribution(unittest.TestCase):
     Verify that whoever signed the commit has also signed the contributor
     agreement / copyright assignment.
     """
-    if sys.version_info < (3, 0, 0):
-      self.skipTest("no pgpy on this python version")
     import pgpy  # pylint: disable=import-error
 
     repodir = get_repo_dir()

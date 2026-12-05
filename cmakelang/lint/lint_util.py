@@ -1,4 +1,3 @@
-from __future__ import unicode_literals
 import collections
 import logging
 
@@ -7,7 +6,7 @@ from cmakelang.lint import lintdb
 logger = logging.getLogger(__name__)
 
 
-class LintRecord(object):
+class LintRecord:
   """Records an instance of lint at a particular location
   """
 
@@ -33,7 +32,7 @@ SuppressionEvent = collections.namedtuple(
     "SuppresionEvent", ["lineno", "mode", "suppressions"])
 
 
-class FileContext(object):
+class FileContext:
   def __init__(self, global_ctx, infile_path):
     self.global_ctx = global_ctx
     self.infile_path = infile_path
@@ -130,7 +129,7 @@ class FileContext(object):
     return bool(self.get_lint())
 
 
-class GlobalContext(object):
+class GlobalContext:
   category_names = {
       "C": "Convention",
       "E": "Error",
