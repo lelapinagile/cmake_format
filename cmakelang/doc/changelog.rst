@@ -25,6 +25,7 @@ v0.7.0
 * Indent the body of ``block()``/``endblock()`` like other flow control
 * Remove Python 2 compatibility code (``__future__`` imports, version
   checks, ``super(Cls, self)``, ``io.open``, ``object`` base classes)
+* Document that Python config files are executed, and recommend YAML/JSON
 
 -----------
 v0.6 series
