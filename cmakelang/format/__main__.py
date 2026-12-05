@@ -17,10 +17,7 @@ from __future__ import unicode_literals
 
 import argparse
 import collections
-try:
-  from collections.abc import Mapping
-except ImportError:
-  from collections import Mapping
+from collections.abc import Mapping
 import io
 import json
 import logging

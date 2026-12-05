@@ -7,6 +7,19 @@ Release Notes
 Details of changes can be found in the changelog, but this file will contain
 some high level notes and highlights from each release.
 
+v0.7 series
+===========
+
+------
+v0.7.0
+------
+
+First release of the maintained fork, published on PyPI as
+``cmake-format-ng``. It fixes the crash on Python 3.15, supports
+Python 3.9 and newer, and knows the commands added in CMake 3.13 through 4.5.
+The ``cmake-format`` and ``cmake-lint`` commands and existing config files
+work as before.
+
 v0.6 series
 ===========
 

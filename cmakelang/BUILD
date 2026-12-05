@@ -21,7 +21,6 @@ py_library(
     "ctest_to.py",
     "genparsers.py",
     "markup_tests.py",
-    "pypi/setup.py",
     "render.py",
     "tests.py",
     "tools/__init__.py",

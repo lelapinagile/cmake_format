@@ -2,8 +2,14 @@
 cmake lang
 ==========
 
-.. image:: https://travis-ci.com/cheshirekow/cmake_format.svg?branch=master
-    :target: https://travis-ci.com/cheshirekow/cmake_format
+.. note::
+
+   This is ``cmake-format-ng``, a maintained fork of
+   `cheshirekow/cmake_format <https://github.com/cheshirekow/cmake_format>`_
+   (``cmakelang`` on PyPI), which is no longer updated. It runs on Python
+   3.9 and newer, including 3.15. The ``cmake-format`` and ``cmake-lint``
+   commands, the ``cmakelang`` import name and existing config files are
+   unchanged.
 
 .. image:: https://readthedocs.org/projects/cmake-format/badge/?version=latest
     :target: https://cmake-format.readthedocs.io
@@ -28,7 +34,7 @@ Installation
 
 Install from ``pypi`` using ``pip``::
 
-    pip install cmakelang
+    pip install cmake-format-ng
 
 Or see the `online documentation`__ for additional options.
 
