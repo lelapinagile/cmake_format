@@ -45,3 +45,7 @@ vscode_extension/out
 
 # Temp/backup files
 *~
+
+# tool caches
+.ruff_cache/
+.pytest_cache/

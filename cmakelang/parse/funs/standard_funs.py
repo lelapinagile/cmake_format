@@ -2,20 +2,19 @@
 Command specifications for cmake built-in commands.
 """
 
-
 from cmakelang.parse.funs import standard_builtins, standard_modules
 from cmakelang.parse.util import CommandSpec
 
 CANONICAL_SPELLINGS = {
-    "FetchContent_Declare",
-    "FetchContent_MakeAvailable",
-    "FetchContent_GetProperties",
-    "FetchContent_Populate",
-    "ExternalProject_Add",
-    "ExternalProject_Add_Step",
-    "ExternalProject_Add_StepDependencies",
-    "ExternalProject_Add_StepTargets",
-    "ExternalProject_Get_Property",
+  "FetchContent_Declare",
+  "FetchContent_MakeAvailable",
+  "FetchContent_GetProperties",
+  "FetchContent_Populate",
+  "ExternalProject_Add",
+  "ExternalProject_Add_Step",
+  "ExternalProject_Add_StepDependencies",
+  "ExternalProject_Add_StepTargets",
+  "ExternalProject_Get_Property",
 }
 
 
@@ -25,9 +24,7 @@ def get_default_config():
   """
   per_command = {}
   for spelling in CANONICAL_SPELLINGS:
-    per_command[spelling.lower()] = {
-        "spelling": spelling
-    }
+    per_command[spelling.lower()] = {"spelling": spelling}
 
   return per_command
 

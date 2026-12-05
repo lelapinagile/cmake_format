@@ -3,7 +3,6 @@ Analyze the naming conventions by recording all variable assignments and
 classifying them according to context.
 """
 
-
 import argparse
 import logging
 import os
@@ -12,14 +11,16 @@ import sys
 
 import cmakelang
 from cmakelang import common
-from cmakelang.format import __main__
 from cmakelang import configuration
 from cmakelang import lex
 from cmakelang import parse
 
 from cmakelang.lex import TokenType
 from cmakelang.lint.basic_checker import (
-    Scope, get_scope_of_assignment, find_statements_in_subtree)
+  Scope,
+  get_scope_of_assignment,
+  find_statements_in_subtree,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,21 +52,29 @@ class NameCollector:
           break
         if token.type is not TokenType.WORD:
           logger.warning(
-              "Unexpected token %s at %s", token.spelling, token.get_location())
+            "Unexpected token %s at %s", token.spelling, token.get_location()
+          )
         else:
           self.varnames.append((Scope.ARGUMENT, token.spelling))
 
 
 def setup_argparse(argparser):
-  argparser.add_argument('-v', '--version', action='version',
-                         version=cmakelang.__version__)
   argparser.add_argument(
-      '-l', '--log-level', default="info",
-      choices=["error", "warning", "info", "debug"])
+    '-v', '--version', action='version', version=cmakelang.__version__
+  )
+  argparser.add_argument(
+    '-l',
+    '--log-level',
+    default="info",
+    choices=["error", "warning", "info", "debug"],
+  )
 
   argparser.add_argument(
-      '-o', '--outfile-path', default=None,
-      help='Write errors to this file. Default is stdout.')
+    '-o',
+    '--outfile-path',
+    default=None,
+    help='Write errors to this file. Default is stdout.',
+  )
 
   argparser.add_argument('infilepaths', nargs='*')
 
@@ -80,9 +89,10 @@ def inner_main():
   logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
   argparser = argparse.ArgumentParser(
-      description=__doc__,
-      formatter_class=argparse.RawDescriptionHelpFormatter,
-      usage=USAGE_STRING)
+    description=__doc__,
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    usage=USAGE_STRING,
+  )
 
   setup_argparse(argparser)
   args = argparser.parse_args()
@@ -92,12 +102,14 @@ def inner_main():
     args.outfile_path = '-'
 
   if '-' in args.infilepaths:
-    assert len(args.infilepaths) == 1, \
-        "You cannot mix stdin as an input with other input files"
+    assert len(args.infilepaths) == 1, (
+      "You cannot mix stdin as an input with other input files"
+    )
 
   if args.outfile_path == '-':
-    outfile = open(os.dup(sys.stdout.fileno()),
-                      mode='w', encoding="utf-8", newline='')
+    outfile = open(
+      os.dup(sys.stdout.fileno()), mode='w', encoding="utf-8", newline=''
+    )
   else:
     outfile = open(args.outfile_path, 'w', encoding="utf-8", newline='')
 
@@ -112,9 +124,8 @@ def inner_main():
       infile_path = os.dup(sys.stdin.fileno())
 
     try:
-      infile = open(
-          infile_path, mode='r', encoding=cfg.encode.input_encoding, newline='')
-    except (IOError, OSError):
+      infile = open(infile_path, encoding=cfg.encode.input_encoding, newline='')
+    except OSError:
       logger.error("Failed to open %s for read", infile_path)
       returncode = 1
       continue
@@ -124,7 +135,8 @@ def inner_main():
         infile_content = infile.read()
     except UnicodeDecodeError:
       logger.error(
-          "Unable to read %s as %s", infile_path, cfg.encode.input_encoding)
+        "Unable to read %s as %s", infile_path, cfg.encode.input_encoding
+      )
       returncode = 1
       continue
 
@@ -135,12 +147,15 @@ def inner_main():
     parse_tree.build_ancestry()
     collector.collect_names(parse_tree)
 
-  regexes = [re.compile(pattern) for pattern in [
+  regexes = [
+    re.compile(pattern)
+    for pattern in [
       r"[A-Z][A-Z0-9_]+",  # upper snake-case
       r"[a-z][a-z0-9_]+",  # lower snake-case
       r"_[A-Z0-9_]+",  # upper snake-case with underscore prefix
       r"_[a-z0-9_]+",  # lower snake-case with underscore prefix
-  ]]
+    ]
+  ]
 
   outmap = {}
   patmap = {}
@@ -168,12 +183,12 @@ def inner_main():
   for scope, countmap in sorted(outmap.items()):
     outfile.write("\n{}\n{}\n".format(scope.name, "=" * len(scope.name)))
     for varname, count in sorted(countmap.items()):
-      outfile.write("{}: {}\n".format(varname, count))
+      outfile.write(f"{varname}: {count}\n")
 
   for scope, countmap in sorted(patmap.items()):
     outfile.write("\n{}\n{}\n".format(scope.name, "=" * len(scope.name)))
     for varname, count in sorted(countmap.items()):
-      outfile.write("{}: {}\n".format(varname, count))
+      outfile.write(f"{varname}: {count}\n")
 
   outfile.close()
   return returncode
@@ -190,15 +205,17 @@ def main():
   except common.InternalError as ex:
     logger.exception(ex.msg)
     return 2
-  except AssertionError as ex:
+  except AssertionError:
     logger.exception(
-        "An internal error occured. Please consider filing a bug report at "
-        "github.com/cheshirekow/cmakelang/issues")
+      "An internal error occured. Please consider filing a bug report at "
+      "github.com/cheshirekow/cmakelang/issues"
+    )
     return 2
-  except:  # pylint: disable=bare-except
+  except Exception:
     logger.exception(
-        "An internal error occured. Please consider filing a bug report at "
-        "github.com/cheshirekow/cmakelang/issues")
+      "An internal error occured. Please consider filing a bug report at "
+      "github.com/cheshirekow/cmakelang/issues"
+    )
     return 2
 
 

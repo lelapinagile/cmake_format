@@ -8,7 +8,6 @@ TODO(josh): `cmake --help-commandplist` to get a list of builtin commands
 that we can generate parsers for.
 """
 
-
 import argparse
 import logging
 import os
@@ -51,8 +50,8 @@ def strip_named_groups(pattern):
 def get_properties(args, jenv):
 
   proc = subprocess.Popen(
-      [args.cmake, "--help-property-list"],
-      stdout=subprocess.PIPE)
+    [args.cmake, "--help-property-list"], stdout=subprocess.PIPE
+  )
 
   with proc.stdout as infile:
     properties = [line.decode("utf-8").strip() for line in infile]
@@ -72,8 +71,8 @@ def get_properties(args, jenv):
 def get_variables(args, jenv):
 
   proc = subprocess.Popen(
-      [args.cmake, "--help-variable-list"],
-      stdout=subprocess.PIPE)
+    [args.cmake, "--help-variable-list"], stdout=subprocess.PIPE
+  )
 
   with proc.stdout as infile:
     variables = [line.decode("utf-8").strip() for line in infile]
@@ -95,8 +94,8 @@ def get_command_list(args):
   Get a list of all the builtin cmake commands (statement names).
   """
   proc = subprocess.Popen(
-      [args.cmake, "--help-command-list"],
-      stdout=subprocess.PIPE)
+    [args.cmake, "--help-command-list"], stdout=subprocess.PIPE
+  )
 
   with proc.stdout as infile:
     return [line.decode("utf-8").strip() for line in infile]
@@ -107,8 +106,8 @@ def get_command_help(args, command_name):
   Get the help string for a specific command
   """
   proc = subprocess.Popen(
-      [args.cmake, "--help-command", command_name],
-      stdout=subprocess.PIPE)
+    [args.cmake, "--help-command", command_name], stdout=subprocess.PIPE
+  )
   with proc.stdout as infile:
     return infile.read().decode("utf-8")
 
@@ -156,11 +155,13 @@ def cmd_print_deprecated(args, jenv):  # pylint: disable=W0613
 def setup_argparse(parser):
   """Setup argument parser"""
   parser.add_argument(
-      "--cmake", default="cmake",
-      help="Cmake binary path or command. Default is `cmake`")
+    "--cmake",
+    default="cmake",
+    help="Cmake binary path or command. Default is `cmake`",
+  )
   parser.add_argument(
-      "--outfile", default="-",
-      help="output file, default is stdout")
+    "--outfile", default="-", help="output file, default is stdout"
+  )
   subparsers = parser.add_subparsers(dest="command")
   subparsers.add_parser("properties")
   subparsers.add_parser("variables")
@@ -173,15 +174,14 @@ def main():
   setup_argparse(parser)
   try:
     import argcomplete
+
     argcomplete.autocomplete(parser)
   except ImportError:
     pass
   args = parser.parse_args()
 
   thisdir = os.path.abspath(os.path.dirname(__file__))
-  jenv = jinja2.Environment(
-      loader=jinja2.FileSystemLoader(thisdir)
-  )
+  jenv = jinja2.Environment(loader=jinja2.FileSystemLoader(thisdir))
 
   if args.command == "properties":
     get_properties(args, jenv)

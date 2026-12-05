@@ -45,39 +45,56 @@ def process_file(config, local_ctx, infile_content):
 
 
 def setup_argparse(argparser):
-  argparser.add_argument('-v', '--version', action='version',
-                         version=cmakelang.__version__)
   argparser.add_argument(
-      '-l', '--log-level', default="info",
-      choices=["error", "warning", "info", "debug"])
+    '-v', '--version', action='version', version=cmakelang.__version__
+  )
+  argparser.add_argument(
+    '-l',
+    '--log-level',
+    default="info",
+    choices=["error", "warning", "info", "debug"],
+  )
 
   mutex = argparser.add_mutually_exclusive_group()
-  mutex.add_argument('--dump-config', choices=['yaml', 'json', 'python'],
-                     default=None, const='python', nargs='?',
-                     help='If specified, print the default configuration to '
-                          'stdout and exit')
-  mutex.add_argument('-o', '--outfile-path', default=None,
-                     help='Write errors to this file. '
-                          'Default is stdout.')
-
-  argparser.add_argument(
-      "--no-help", action="store_false", dest="with_help",
-      help="When used with --dump-config, will omit helptext comments in the"
-           " output"
+  mutex.add_argument(
+    '--dump-config',
+    choices=['yaml', 'json', 'python'],
+    default=None,
+    const='python',
+    nargs='?',
+    help='If specified, print the default configuration to stdout and exit',
   )
-  argparser.add_argument(
-      "--no-default", action="store_false", dest="with_defaults",
-      help="When used with --dump-config, will omit any unmodified "
-           "configuration value."
+  mutex.add_argument(
+    '-o',
+    '--outfile-path',
+    default=None,
+    help='Write errors to this file. Default is stdout.',
   )
 
   argparser.add_argument(
-      "--suppress-decorations", action="store_true",
-      help="Suppress the file title decoration and summary statistics")
+    "--no-help",
+    action="store_false",
+    dest="with_help",
+    help="When used with --dump-config, will omit helptext comments in the"
+    " output",
+  )
+  argparser.add_argument(
+    "--no-default",
+    action="store_false",
+    dest="with_defaults",
+    help="When used with --dump-config, will omit any unmodified "
+    "configuration value.",
+  )
 
   argparser.add_argument(
-      '-c', '--config-files', nargs='+',
-      help='path to configuration file(s)')
+    "--suppress-decorations",
+    action="store_true",
+    help="Suppress the file title decoration and summary statistics",
+  )
+
+  argparser.add_argument(
+    '-c', '--config-files', nargs='+', help='path to configuration file(s)'
+  )
   argparser.add_argument('infilepaths', nargs='*')
 
   configuration.Configuration().add_to_argparser(argparser)
@@ -96,13 +113,15 @@ def inner_main():
   logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
   argparser = argparse.ArgumentParser(
-      description=__doc__,
-      formatter_class=argparse.RawDescriptionHelpFormatter,
-      usage=USAGE_STRING)
+    description=__doc__,
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    usage=USAGE_STRING,
+  )
 
   setup_argparse(argparser)
   try:
     import argcomplete
+
     argcomplete.autocomplete(argparser)
   except ImportError:
     pass
@@ -118,12 +137,14 @@ def inner_main():
     args.outfile_path = '-'
 
   if '-' in args.infilepaths:
-    assert len(args.infilepaths) == 1, \
-        "You cannot mix stdin as an input with other input files"
+    assert len(args.infilepaths) == 1, (
+      "You cannot mix stdin as an input with other input files"
+    )
 
   if args.outfile_path == '-':
-    outfile = open(os.dup(sys.stdout.fileno()),
-                      mode='w', encoding="utf-8", newline='')
+    outfile = open(
+      os.dup(sys.stdout.fileno()), mode='w', encoding="utf-8", newline=''
+    )
   else:
     outfile = open(args.outfile_path, 'w', encoding="utf-8", newline='')
 
@@ -145,9 +166,8 @@ def inner_main():
       infile_path = os.dup(sys.stdin.fileno())
 
     try:
-      infile = open(
-          infile_path, mode='r', encoding=cfg.encode.input_encoding, newline='')
-    except (IOError, OSError):
+      infile = open(infile_path, encoding=cfg.encode.input_encoding, newline='')
+    except OSError:
       logger.error("Failed to open %s for read", infile_path)
       returncode = 1
       continue
@@ -157,7 +177,8 @@ def inner_main():
         intext = infile.read()
     except UnicodeDecodeError:
       logger.error(
-          "Unable to read %s as %s", infile_path, cfg.encode.input_encoding)
+        "Unable to read %s as %s", infile_path, cfg.encode.input_encoding
+      )
       returncode = 1
       continue
 
@@ -188,15 +209,17 @@ def main():
   except common.InternalError as ex:
     logger.exception(ex.msg)
     return 2
-  except AssertionError as ex:
+  except AssertionError:
     logger.exception(
-        "An internal error occured. Please consider filing a bug report at "
-        "github.com/cheshirekow/cmakelang/issues")
+      "An internal error occured. Please consider filing a bug report at "
+      "github.com/cheshirekow/cmakelang/issues"
+    )
     return 2
-  except:  # pylint: disable=bare-except
+  except Exception:
     logger.exception(
-        "An internal error occured. Please consider filing a bug report at "
-        "github.com/cheshirekow/cmakelang/issues")
+      "An internal error occured. Please consider filing a bug report at "
+      "github.com/cheshirekow/cmakelang/issues"
+    )
     return 2
 
 

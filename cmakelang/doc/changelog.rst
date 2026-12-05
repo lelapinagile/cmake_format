@@ -28,6 +28,8 @@ v0.7.0
 * Document that Python config files are executed, and recommend YAML/JSON
 * Run the test suite with pytest (``python -m pytest``)
 * Move the VS Code extension to ``vscode_extension/`` at the repo root
+* Use Ruff for lint and formatting (replaces pylint, flake8 and autopep8);
+  drop the 2020-era ``pip-requirements.txt`` pins
 
 -----------
 v0.6 series

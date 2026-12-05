@@ -18,8 +18,10 @@ def make_test_fun(testname, filepath):
   def test_fun(testcase):
     with tempfile.NamedTemporaryFile(mode="wb") as outfile:
       result = subprocess.call(
-          [sys.executable, "-Bm", "cmakelang.lint", filepath],
-          cwd=ROOTDIR, stdout=outfile)
+        [sys.executable, "-Bm", "cmakelang.lint", filepath],
+        cwd=ROOTDIR,
+        stdout=outfile,
+      )
     testcase.assertNotEqual(2, result)
 
   test_fun.__name__ = testname
@@ -30,7 +32,7 @@ def make_test_fun(testname, filepath):
 def gen_test_class():
   defn = {}
   for filepath in iter_testfiles():
-    basename = filepath.split(os.sep)[-1][:-len("_tests.cmake")]
+    basename = filepath.split(os.sep)[-1][: -len("_tests.cmake")]
     testname = "test_" + basename
     defn[testname] = make_test_fun(testname, filepath)
   return type("TestFormatFiles", (unittest.TestCase,), defn)

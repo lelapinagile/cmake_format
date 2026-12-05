@@ -1,9 +1,9 @@
 from cmakelang.parse.argument_nodes import (
-    PositionalParser,
-    StandardArgTree,
+  PositionalParser,
+  StandardArgTree,
 )
 from cmakelang.parse.util import (
-    iter_semantic_tokens,
+  iter_semantic_tokens,
 )
 
 
@@ -25,15 +25,15 @@ def parse_ctest_build(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_build.html
   """
   kwargs = {
-      "BUILD": PositionalParser(1),
-      "CONFIGURATION": PositionalParser(1),
-      "FLAGS": PositionalParser(1),
-      "PROJECT_NAME": PositionalParser(1),
-      "TARGET": PositionalParser(1),
-      "NUMBER_ERRORS": PositionalParser(1),
-      "NUMBER_WARNINGS": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1)
+    "BUILD": PositionalParser(1),
+    "CONFIGURATION": PositionalParser(1),
+    "FLAGS": PositionalParser(1),
+    "PROJECT_NAME": PositionalParser(1),
+    "TARGET": PositionalParser(1),
+    "NUMBER_ERRORS": PositionalParser(1),
+    "NUMBER_WARNINGS": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, ["APPEND"], breakstack)
 
@@ -49,14 +49,15 @@ def parse_ctest_configure(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_configure.html
   """
   kwargs = {
-      "BUILD": PositionalParser(1),
-      "SOURCE": PositionalParser(1),
-      "OPTIONS": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1)
+    "BUILD": PositionalParser(1),
+    "SOURCE": PositionalParser(1),
+    "OPTIONS": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   return StandardArgTree.parse(
-      ctx, tokens, "+", kwargs, ["APPEND", "QUIET"], breakstack)
+    ctx, tokens, "+", kwargs, ["APPEND", "QUIET"], breakstack
+  )
 
 
 def parse_ctest_coverage(ctx, tokens, breakstack):
@@ -73,13 +74,14 @@ def parse_ctest_coverage(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_coverage.html
   """
   kwargs = {
-      "BUILD": PositionalParser(1),
-      "LABELS": PositionalParser("+"),
-      "RETURN_VALUE": PositionalParser(1),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1),
+    "BUILD": PositionalParser(1),
+    "LABELS": PositionalParser("+"),
+    "RETURN_VALUE": PositionalParser(1),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   return StandardArgTree.parse(
-      ctx, tokens, "+", kwargs, ["APPEND", "QUIET"], breakstack)
+    ctx, tokens, "+", kwargs, ["APPEND", "QUIET"], breakstack
+  )
 
 
 def parse_ctest_empty_binary_directory(ctx, tokens, breakstack):
@@ -120,23 +122,23 @@ def parse_ctest_memcheck(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_memcheck.html
   """
   kwargs = {
-      "BUILD": PositionalParser(1),
-      "START": PositionalParser(1),
-      "END": PositionalParser(1),
-      "STRIDE": PositionalParser(1),
-      "EXCLUDE": PositionalParser(1),
-      "INCLUDE": PositionalParser(1),
-      "EXCLUDE_LABEL": PositionalParser(1),
-      "INCLUDE_LABEL": PositionalParser(1),
-      "EXCLUDE_FIXTURE": PositionalParser(1),
-      "EXCLUDE_FIXTURE_SETUP": PositionalParser(1),
-      "EXCLUDE_FIXTURE_CLEANUP": PositionalParser(1),
-      "PARALLEL_LEVEL": PositionalParser(1),
-      "TEST_LOAD": PositionalParser(1),
-      "SCHEDULE_RANDOM": PositionalParser(1, flags=["ON", "OFF"]),
-      "STOP_TIME": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1),
-      "DEFECT_COUNT": PositionalParser(1),
+    "BUILD": PositionalParser(1),
+    "START": PositionalParser(1),
+    "END": PositionalParser(1),
+    "STRIDE": PositionalParser(1),
+    "EXCLUDE": PositionalParser(1),
+    "INCLUDE": PositionalParser(1),
+    "EXCLUDE_LABEL": PositionalParser(1),
+    "INCLUDE_LABEL": PositionalParser(1),
+    "EXCLUDE_FIXTURE": PositionalParser(1),
+    "EXCLUDE_FIXTURE_SETUP": PositionalParser(1),
+    "EXCLUDE_FIXTURE_CLEANUP": PositionalParser(1),
+    "PARALLEL_LEVEL": PositionalParser(1),
+    "TEST_LOAD": PositionalParser(1),
+    "SCHEDULE_RANDOM": PositionalParser(1, flags=["ON", "OFF"]),
+    "STOP_TIME": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
+    "DEFECT_COUNT": PositionalParser(1),
   }
   flags = ["APPEND", "QUIET"]
   return StandardArgTree.parse(ctx, tokens, 0, kwargs, flags, breakstack)
@@ -191,9 +193,7 @@ def parse_ctest_start(ctx, tokens, breakstack):
 
   :see: https://cmake.org/cmake/help/latest/command/ctest_start.html
   """
-  kwargs = {
-      "GROUP": PositionalParser(1)
-  }
+  kwargs = {"GROUP": PositionalParser(1)}
   flags = ["QUIET", "APPEND"]
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, flags, breakstack)
 
@@ -216,15 +216,15 @@ def parse_ctest_submit(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_submit.html
   """
   kwargs = {
-      "PARTS": PositionalParser("+"),
-      "FILES": PositionalParser("+"),
-      "SUBMIT_URL": PositionalParser(1),
-      "BUILD_ID": PositionalParser(1),
-      "HTTPHEADER": PositionalParser(1),
-      "RETRY_COUNT": PositionalParser(1),
-      "RETRY_DELAY": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1),
+    "PARTS": PositionalParser("+"),
+    "FILES": PositionalParser("+"),
+    "SUBMIT_URL": PositionalParser(1),
+    "BUILD_ID": PositionalParser(1),
+    "HTTPHEADER": PositionalParser(1),
+    "RETRY_COUNT": PositionalParser(1),
+    "RETRY_DELAY": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   flags = ["QUIET"]
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, flags, breakstack)
@@ -258,24 +258,24 @@ def parse_ctest_test(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_test.html
   """
   kwargs = {
-      "BUILD": PositionalParser(1),
-      "START": PositionalParser(1),
-      "END": PositionalParser(1),
-      "STRIDE": PositionalParser(1),
-      "EXCLUDE": PositionalParser(1),
-      "INCLUDE": PositionalParser(1),
-      "EXCLUDE_LABEL": PositionalParser(1),
-      "INCLUDE_LABEL": PositionalParser(1),
-      "EXCLUDE_FIXTURE": PositionalParser(1),
-      "EXCLUDE_FIXTURE_SETUP": PositionalParser(1),
-      "EXCLUDE_FIXTURE_CLEANUP": PositionalParser(1),
-      "PARALLEL_LEVEL": PositionalParser(1),
-      "RESOURCE_SPEC_FILE": PositionalParser(1),
-      "TEST_LOAD": PositionalParser(1),
-      "SCHEDULE_RANDOM": PositionalParser(1, flags=["ON", "OFF"]),
-      "STOP_TIME": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1),
+    "BUILD": PositionalParser(1),
+    "START": PositionalParser(1),
+    "END": PositionalParser(1),
+    "STRIDE": PositionalParser(1),
+    "EXCLUDE": PositionalParser(1),
+    "INCLUDE": PositionalParser(1),
+    "EXCLUDE_LABEL": PositionalParser(1),
+    "INCLUDE_LABEL": PositionalParser(1),
+    "EXCLUDE_FIXTURE": PositionalParser(1),
+    "EXCLUDE_FIXTURE_SETUP": PositionalParser(1),
+    "EXCLUDE_FIXTURE_CLEANUP": PositionalParser(1),
+    "PARALLEL_LEVEL": PositionalParser(1),
+    "RESOURCE_SPEC_FILE": PositionalParser(1),
+    "TEST_LOAD": PositionalParser(1),
+    "SCHEDULE_RANDOM": PositionalParser(1, flags=["ON", "OFF"]),
+    "STOP_TIME": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   flags = ["APPEND", "QUIET"]
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, flags, breakstack)
@@ -293,9 +293,9 @@ def parse_ctest_update(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_update.html
   """
   kwargs = {
-      "SOURCE": PositionalParser(1),
-      "RETURN_VALUE": PositionalParser(1),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1)
+    "SOURCE": PositionalParser(1),
+    "RETURN_VALUE": PositionalParser(1),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   flags = ["QUIET"]
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, flags, breakstack)
@@ -310,8 +310,8 @@ def parse_ctest_upload(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/ctest_upload.html
   """
   kwargs = {
-      "FILES": PositionalParser("+"),
-      "CAPTURE_CMAKE_ERROR": PositionalParser(1)
+    "FILES": PositionalParser("+"),
+    "CAPTURE_CMAKE_ERROR": PositionalParser(1),
   }
   flags = ["QUIET"]
   return StandardArgTree.parse(ctx, tokens, "+", kwargs, flags, breakstack)
@@ -328,9 +328,9 @@ def parse_target_compile_definitions(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/target_compile_definitions.html
   """
   kwargs = {
-      "INTERFACE": PositionalParser("+"),
-      "PUBLIC": PositionalParser("+"),
-      "PRIVATE": PositionalParser("+")
+    "INTERFACE": PositionalParser("+"),
+    "PUBLIC": PositionalParser("+"),
+    "PRIVATE": PositionalParser("+"),
   }
   return StandardArgTree.parse(ctx, tokens, 1, kwargs, [], breakstack)
 
@@ -344,9 +344,9 @@ def parse_target_compile_features(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/target_compile_features.html
   """
   kwargs = {
-      "INTERFACE": PositionalParser("+"),
-      "PUBLIC": PositionalParser("+"),
-      "PRIVATE": PositionalParser("+"),
+    "INTERFACE": PositionalParser("+"),
+    "PUBLIC": PositionalParser("+"),
+    "PRIVATE": PositionalParser("+"),
   }
   return StandardArgTree.parse(ctx, tokens, 1, kwargs, [], breakstack)
 
@@ -362,9 +362,9 @@ def parse_target_sources(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/target_sources.html
   """
   kwargs = {
-      "INTERFACE": PositionalParser("+"),
-      "PUBLIC": PositionalParser("+"),
-      "PRIVATE": PositionalParser("+"),
+    "INTERFACE": PositionalParser("+"),
+    "PUBLIC": PositionalParser("+"),
+    "PRIVATE": PositionalParser("+"),
   }
   return StandardArgTree.parse(ctx, tokens, 1, kwargs, [], breakstack)
 

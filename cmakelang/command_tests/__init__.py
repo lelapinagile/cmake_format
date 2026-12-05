@@ -49,20 +49,20 @@ def overzip(iterable_a, iterable_b):
     item_a = next(iter_a, None)
 
   while item_a is not None and item_b is not None:
-    yield(item_a, item_b)
+    yield (item_a, item_b)
     item_a = next(iter_a, None)
     while isinstance(item_a, lex.Token):
       item_a = next(iter_a, None)
     item_b = next(iter_b, None)
 
   while item_a is not None:
-    yield(item_a, None)
+    yield (item_a, None)
     item_a = next(iter_a, None)
     while isinstance(item_a, lex.Token):
       item_a = next(iter_a, None)
 
   while item_b is not None:
-    yield(None, item_b)
+    yield (None, item_b)
     item_b = next(iter_b, None)
 
 
@@ -71,7 +71,7 @@ def replace_camel_to_snake(camel_pair):
   Substituion callback for camel_to_snake
   """
   chars = camel_pair.group(0)
-  return "{}_{}".format(chars[0], chars[1])
+  return f"{chars[0]}_{chars[1]}"
 
 
 def camel_to_snake(camelstr):
@@ -110,8 +110,9 @@ def assert_lex(test, input_str, expected_types):
   Run the lexer on the input string and assert that the result tokens match
   the expected
   """
-  test.assertEqual(expected_types,
-                   [tok.type for tok in lex.tokenize(input_str)])
+  test.assertEqual(
+    expected_types, [tok.type for tok in lex.tokenize(input_str)]
+  )
 
 
 def assert_parse_tree(test, nodes, tups, tree=None, history=None):
@@ -129,18 +130,24 @@ def assert_parse_tree(test, nodes, tups, tree=None, history=None):
   for node, tup in overzip(nodes, tups):
     if isinstance(node, lex.Token):
       continue
-    message = ("For node {} at\n {} within \n{}. "
-               "If this is infact correct, copy-paste this:\n\n{}"
-               .format(node, tree_string([node]),
-                       tree_string(tree, history),
-                       test_string(tree, ' ' * 6, ' ' * 2)))
+    message = (
+      "For node {} at\n {} within \n{}. "
+      "If this is infact correct, copy-paste this:\n\n{}".format(
+        node,
+        tree_string([node]),
+        tree_string(tree, history),
+        test_string(tree, ' ' * 6, ' ' * 2),
+      )
+    )
     test.assertIsNotNone(node, msg="Missing node " + message)
     test.assertIsNotNone(tup, msg="Extra node " + message)
     expect_type, expect_children = tup
-    test.assertEqual(node.node_type, expect_type,
-                     msg="Expected type={} ".format(expect_type) + message)
-    assert_parse_tree(test, node.children, expect_children, tree,
-                      history + [node])
+    test.assertEqual(
+      node.node_type, expect_type, msg=f"Expected type={expect_type} " + message
+    )
+    assert_parse_tree(
+      test, node.children, expect_children, tree, history + [node]
+    )
 
 
 def assert_parse(test, input_str, expect_tree):
@@ -163,29 +170,29 @@ def assert_layout_tree(test, nodes, tups, tree=None, history=None):
     if isinstance(node, lex.Token):
       continue
     subhistory = history + [node]
-    message = (" for node {} at\n {} \n\n\n"
-               "If the actual result is expected, then update the test with"
-               " this:\n{}"
-               .format(node,
-                       formatter.tree_string(tree, subhistory),
-                       formatter.test_string(tree, ' ' * 6, ' ' * 2)))
+    message = (
+      " for node {} at\n {} \n\n\n"
+      "If the actual result is expected, then update the test with"
+      " this:\n{}".format(
+        node,
+        formatter.tree_string(tree, subhistory),
+        formatter.test_string(tree, ' ' * 6, ' ' * 2),
+      )
+    )
     test.assertIsNotNone(node, msg="Missing node" + message)
     test.assertIsNotNone(tup, msg="Extra node" + message)
     if len(tup) == 6:
       ntype, wrap, row, col, colextent, expect_children = tup
-      test.assertEqual(node.wrap, wrap,
-                       msg="Expected wrap={}".format(wrap) + message)
+      test.assertEqual(node.wrap, wrap, msg=f"Expected wrap={wrap}" + message)
     else:
       ntype, row, col, colextent, expect_children = tup
 
-    test.assertEqual(node.type, ntype,
-                     msg="Expected type={}".format(ntype) + message)
-    test.assertEqual(node.position[0], row,
-                     msg="Expected row={}".format(row) + message)
-    test.assertEqual(node.position[1], col,
-                     msg="Expected col={}".format(col) + message)
-    test.assertEqual(node.colextent, colextent,
-                     msg="Expected colextent={}".format(colextent) + message)
+    test.assertEqual(node.type, ntype, msg=f"Expected type={ntype}" + message)
+    test.assertEqual(node.position[0], row, msg=f"Expected row={row}" + message)
+    test.assertEqual(node.position[1], col, msg=f"Expected col={col}" + message)
+    test.assertEqual(
+      node.colextent, colextent, msg=f"Expected colextent={colextent}" + message
+    )
     assert_layout_tree(test, node.children, expect_children, tree, subhistory)
 
 
@@ -213,21 +220,19 @@ def assert_format(test, input_str, output_str=None, strip_len=0):
   input_str = strip_indent(input_str, strip_len)
   output_str = strip_indent(output_str, strip_len)
 
-
   actual_str, _reflow_valid = __main__.process_file(test.config, input_str)
-  delta_lines = list(difflib.unified_diff(output_str.split('\n'),
-                                          actual_str.split('\n')))
+  delta_lines = list(
+    difflib.unified_diff(output_str.split('\n'), actual_str.split('\n'))
+  )
   delta = '\n'.join(delta_lines[2:])
 
   if actual_str != output_str:
-    message = ('Input text:\n-----------------\n{}\n'
-               'Output text:\n-----------------\n{}\n'
-               'Expected Output:\n-----------------\n{}\n'
-               'Diff:\n-----------------\n{}'
-               .format(input_str,
-                       actual_str,
-                       output_str,
-                       delta))
+    message = (
+      f'Input text:\n-----------------\n{input_str}\n'
+      f'Output text:\n-----------------\n{actual_str}\n'
+      f'Expected Output:\n-----------------\n{output_str}\n'
+      f'Diff:\n-----------------\n{delta}'
+    )
     raise AssertionError(message)
 
 
@@ -254,13 +259,10 @@ def exec_sidecar(test, body, meta, input_str):
   # TODO(josh): just move this into the configuration for the one test where
   # it's needed.
   test.config.parse.fn_spec.add(
-      'foo',
-      flags=['BAR', 'BAZ'],
-      kwargs={
-          "HEADERS": '*',
-          "SOURCES": '*',
-          "DEPENDS": '*'
-      })
+    'foo',
+    flags=['BAR', 'BAZ'],
+    kwargs={"HEADERS": '*', "SOURCES": '*', "DEPENDS": '*'},
+  )
 
   with test.subTest(phase="format"):
     assert_format(test, input_str, body)
@@ -305,6 +307,7 @@ class SidecarMeta(type):
   sidecars. This way test methods are loaded before ``unittest`` inspects the
   class.
   """
+
   def __new__(mcs, name, bases, dct):
     subcls = type.__new__(mcs, name, bases, dct)
     if name not in ("MetaBase", "TestBase"):
@@ -315,6 +318,7 @@ class SidecarMeta(type):
 def make_test_fun(test_name, test_body, test_meta, input_str):
   def test_fun(self):
     return exec_sidecar(self, test_body, test_meta, input_str)
+
   test_fun.__name__ = test_name
   test_fun.__doc__ = " ".join(test_name.split("_")[1:])
   return test_fun
@@ -325,6 +329,7 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
   Given a bunch of example usages of a particular command, ensure that they
   lex, parse, layout, and format the same as expected.
   """
+
   kNumSidecarTests = 0
   kExpectNumSidecarTests = 0
 
@@ -355,7 +360,7 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
     cmake_sidecar = find_sidecar(filepath, cls)
     if not cmake_sidecar or not os.path.exists(cmake_sidecar):
       return
-    with open(cmake_sidecar, "r", encoding="utf-8") as infile:
+    with open(cmake_sidecar, encoding="utf-8") as infile:
       lines = infile.read().split("\n")
 
     test_name = None
@@ -377,8 +382,7 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
         input_str = consume_bracket_contents(lineiter, "]==]")
       elif line.endswith("# end-test"):
         if test_name is None:
-          raise ValueError(
-              "Malformed sidecar {}:{}".format(cmake_sidecar, lineno))
+          raise ValueError(f"Malformed sidecar {cmake_sidecar}:{lineno}")
         cls.append_sidecar_test(test_name, line_buffer, meta_str, input_str)
         test_name = None
         line_buffer = []
@@ -421,16 +425,14 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
     parse_db = parse.funs.get_parse_db()
     self.parse_ctx = parse.ParseContext(parse_db)
     self.config.parse.fn_spec.add(
-        'foo',
-        flags=['BAR', 'BAZ'],
-        kwargs={
-            "HEADERS": '*',
-            "SOURCES": '*',
-            "DEPENDS": '*'
-        })
+      'foo',
+      flags=['BAR', 'BAZ'],
+      kwargs={"HEADERS": '*', "SOURCES": '*', "DEPENDS": '*'},
+    )
 
     self.parse_ctx.parse_db.update(
-        parse.funs.get_funtree(self.config.parse.fn_spec))
+      parse.funs.get_funtree(self.config.parse.fn_spec)
+    )
 
   @contextlib.contextmanager
   def subTest(self, msg=None, **params):
@@ -460,6 +462,7 @@ class TestAddCustomCommand(TestBase):
   """
   Test various examples of add_custom_command()
   """
+
   kExpectNumSidecarTests = 4
 
 
@@ -467,6 +470,7 @@ class TestComment(TestBase):
   """
   Test various examples involving comments
   """
+
   kExpectNumSidecarTests = 5
 
 
@@ -474,6 +478,7 @@ class TestConditional(TestBase):
   """
   Test various examples of commands that take conditional statements
   """
+
   kExpectNumSidecarTests = 5
 
 
@@ -481,6 +486,7 @@ class TestCustomCommand(TestBase):
   """
   Test some custom command usages
   """
+
   kExpectNumSidecarTests = 6
 
 
@@ -488,6 +494,7 @@ class TestExport(TestBase):
   """
   Test various examples of export()
   """
+
   kExpectNumSidecarTests = 1
 
 
@@ -495,6 +502,7 @@ class TestExternalProject(TestBase):
   """
   Test various examples of ExternalProject_xxx()
   """
+
   kExpectNumSidecarTests = 5
 
 
@@ -502,6 +510,7 @@ class TestFile(TestBase):
   """
   Test various examples of the file command
   """
+
   kExpectNumSidecarTests = 10
 
 
@@ -509,6 +518,7 @@ class TestForeach(TestBase):
   """
   Test various examples of the foreach() function
   """
+
   kExpectNumSidecarTests = 5
 
 
@@ -516,6 +526,7 @@ class TestBlock(TestBase):
   """
   Test various examples of block()/endblock()
   """
+
   kExpectNumSidecarTests = 5
 
 
@@ -523,6 +534,7 @@ class TestInstall(TestBase):
   """
   Test various examples of the install command
   """
+
   kExpectNumSidecarTests = 3
 
 
@@ -530,6 +542,7 @@ class TestSetTargetProperties(TestBase):
   """
   Test various examples of the install command
   """
+
   kExpectNumSidecarTests = 1
 
 
@@ -537,4 +550,5 @@ class TestSet(TestBase):
   """
   Test various examples of the set() function
   """
+
   kExpectNumSidecarTests = 9

@@ -18,13 +18,29 @@ from cmakelang.parse import simple_nodes
 
 logger = logging.getLogger(__name__)
 
-BLOCK_TYPES = (NodeType.FLOW_CONTROL, NodeType.BODY, NodeType.COMMENT,
-               NodeType.STATEMENT, NodeType.WHITESPACE, NodeType.ONOFFSWITCH,
-               NodeType.ATWORDSTATEMENT)
-GROUP_TYPES = (NodeType.ARGGROUP, NodeType.KWARGGROUP, NodeType.PARGGROUP,
-               NodeType.FLAGGROUP, NodeType.PARENGROUP)
-SCALAR_TYPES = (NodeType.FUNNAME, NodeType.ARGUMENT, NodeType.KEYWORD,
-                NodeType.FLAG, NodeType.ATWORD)
+BLOCK_TYPES = (
+  NodeType.FLOW_CONTROL,
+  NodeType.BODY,
+  NodeType.COMMENT,
+  NodeType.STATEMENT,
+  NodeType.WHITESPACE,
+  NodeType.ONOFFSWITCH,
+  NodeType.ATWORDSTATEMENT,
+)
+GROUP_TYPES = (
+  NodeType.ARGGROUP,
+  NodeType.KWARGGROUP,
+  NodeType.PARGGROUP,
+  NodeType.FLAGGROUP,
+  NodeType.PARENGROUP,
+)
+SCALAR_TYPES = (
+  NodeType.FUNNAME,
+  NodeType.ARGUMENT,
+  NodeType.KEYWORD,
+  NodeType.FLAG,
+  NodeType.ATWORD,
+)
 PAREN_TYPES = (NodeType.LPAREN, NodeType.RPAREN)
 
 MATCH_TYPES = BLOCK_TYPES + GROUP_TYPES + SCALAR_TYPES + PAREN_TYPES
@@ -45,13 +61,15 @@ def get_comment_lines(config, node):
   inlines = []
   for token in node.children:
     assert isinstance(token, lex.Token), (
-        "Unexpected object as child of comment node")
+      "Unexpected object as child of comment node"
+    )
     if token.type == TokenType.COMMENT:
       inline = token.spelling.strip()
 
-      if (isinstance(node, simple_nodes.CommentNode) and
-          node.is_explicit_trailing):
-        inlines.append(inline[len(config.markup.explicit_trailing_pattern):])
+      if (
+        isinstance(node, simple_nodes.CommentNode) and node.is_explicit_trailing
+      ):
+        inlines.append(inline[len(config.markup.explicit_trailing_pattern) :])
         continue
 
       if not config.markup.enable_markup:
@@ -76,7 +94,7 @@ def format_comment_lines(node, stack_context, line_width):
   config = stack_context.config
   inlines = get_comment_lines(config, node)
 
-  if (isinstance(node, simple_nodes.CommentNode) and node.is_explicit_trailing):
+  if isinstance(node, simple_nodes.CommentNode) and node.is_explicit_trailing:
     prefix = config.markup.explicit_trailing_pattern
   else:
     prefix = "#"
@@ -90,8 +108,9 @@ def format_comment_lines(node, stack_context, line_width):
       return [prefix + line.rstrip() for line in inlines]
 
   if node.children[0] is stack_context.first_token and (
-      config.markup.first_comment_is_literal
-      or stack_context.first_token.spelling.startswith("#!")):
+    config.markup.first_comment_is_literal
+    or stack_context.first_token.spelling.startswith("#!")
+  ):
     return [prefix + line.rstrip() for line in inlines]
 
   items = markup.parse(inlines, config)
@@ -136,8 +155,8 @@ def replace_with_tabs(content, config):
         outline += "\t"
       else:
         raise UserError(
-            "Invalid fractional_tab_policy='{}'"
-            .format(config.format.fractional_tab_policy))
+          f"Invalid fractional_tab_policy='{config.format.fractional_tab_policy}'"
+        )
     outline += inline[num_spaces:]
     outlines.append(outline)
   return "\n".join(outlines)
@@ -180,7 +199,7 @@ def is_line_comment(node):
 
 def get_pathstr(node_path):
   """Given a list of nodes, construct a path string that can be used to
-     identify that node in the tree."""
+  identify that node in the tree."""
 
   pathcopy = []
   for node in node_path:
@@ -201,7 +220,7 @@ def get_pathstr(node_path):
           break
         if isinstance(sibling, PargGroupNode):
           count += 1
-      name = "{}[{}]".format(node.name, count)
+      name = f"{node.name}[{count}]"
     else:
       name = node.name
     names.append(name)
@@ -261,7 +280,7 @@ class Cursor:
     """
     String representation is like "Cursor(12,34)"
     """
-    return "Cursor({},{})".format(self.x, self.y)
+    return f"Cursor({self.x},{self.y})"
 
   def clone(self):
     """
@@ -319,7 +338,7 @@ class LayoutNode:
   def __init__(self, pnode):
     self.pnode = pnode
     self._position = Cursor(0, 0)  # NOTE(josh): (row, col)
-    self._size = Cursor(0, 0)      # NOTE(josh): (rows, cols)
+    self._size = Cursor(0, 0)  # NOTE(josh): (rows, cols)
 
     # If false, reflow was aborted due to algorithmic constraint: e.g.
     # attempt to horiziontally pack a non-bracket comment, which is
@@ -439,11 +458,7 @@ class LayoutNode:
 
   def __repr__(self):
     boolmap = {True: "T", False: "F"}
-    return "{}({}),(passno={},wrap={},ok={}) pos:({},{}) ext:({},{})".format(
-        self.__class__.__name__, self.node_type.name,
-        self._passno, boolmap[self._wrap], boolmap[self._reflow_valid],
-        self.position[0], self.position[1],
-        self.rowextent, self.colextent)
+    return f"{self.__class__.__name__}({self.node_type.name}),(passno={self._passno},wrap={boolmap[self._wrap]},ok={boolmap[self._reflow_valid]}) pos:({self.position[0]},{self.position[1]}) ext:({self.rowextent},{self.colextent})"
 
   def has_terminal_comment(self):
     """
@@ -498,8 +513,7 @@ class LayoutNode:
     """
     raise NotImplementedError()
 
-  def _validate_layout(
-      self, stack_context, start_extent, end_extent):
+  def _validate_layout(self, stack_context, start_extent, end_extent):
     """
     Return true if the layout is acceptable according to several checks. For
     example, returns false if the content overflows the columnt limit.
@@ -542,9 +556,9 @@ class LayoutNode:
     self._position = cursor.clone()
     outcursor = None
 
-    layout_passes = \
-        stack_context.config.format.layout_passes.get(
-            self.__class__.__name__, self._layout_passes)
+    layout_passes = stack_context.config.format.layout_passes.get(
+      self.__class__.__name__, self._layout_passes
+    )
 
     with stack_context.push_node(self):
       for passno, wrap in layout_passes:
@@ -554,11 +568,11 @@ class LayoutNode:
         self._wrap = wrap
         self._reflow_valid = True
         start_extent = cursor.clone()
-        outcursor = self._reflow(
-            stack_context, cursor.clone(), passno)
+        outcursor = self._reflow(stack_context, cursor.clone(), passno)
         end_extent = Cursor(outcursor[0], self._colextent)
         self._reflow_valid &= self._validate_layout(
-            stack_context, start_extent, end_extent)
+          stack_context, start_extent, end_extent
+        )
         if self._reflow_valid:
           break
     assert outcursor is not None
@@ -589,8 +603,7 @@ class LayoutNode:
       return KwargGroupNode(pnode)
     if pnode.node_type == NodeType.ARGGROUP:
       return ArgGroupNode(pnode)
-    if pnode.node_type in (NodeType.PARGGROUP,
-                           NodeType.FLAGGROUP):
+    if pnode.node_type in (NodeType.PARGGROUP, NodeType.FLAGGROUP):
       return PargGroupNode(pnode)
     if pnode.node_type == NodeType.PARENGROUP:
       return ParenGroupNode(pnode)
@@ -698,21 +711,28 @@ class ScalarNode(LayoutNode):
     spelling = normalize_line_endings(token.spelling)
     if self.node_type == NodeType.FUNNAME:
       command_case = config.resolve_for_command(
-          token.spelling, "format.command_case")
+        token.spelling, "format.command_case"
+      )
       if command_case in ("lower", "upper"):
         spelling = getattr(token.spelling, command_case)()
       elif command_case == "canonical":
-        if (self._parent.pnode.cmdspec is not None
-            and self._parent.pnode.cmdspec.spelling is not None):
+        if (
+          self._parent.pnode.cmdspec is not None
+          and self._parent.pnode.cmdspec.spelling is not None
+        ):
           spelling = self._parent.pnode.cmdspec.spelling
         else:
           spelling = config.resolve_for_command(
-              token.spelling, "spelling", token.spelling.lower())
+            token.spelling, "spelling", token.spelling.lower()
+          )
       else:
         assert command_case == "unchanged", (
-            "Unrecognized command case {}".format(command_case))
-    elif (self.node_type in (NodeType.KEYWORD, NodeType.FLAG)
-          and config.format.keyword_case in ("lower", "upper")):
+          f"Unrecognized command case {command_case}"
+        )
+    elif self.node_type in (
+      NodeType.KEYWORD,
+      NodeType.FLAG,
+    ) and config.format.keyword_case in ("lower", "upper"):
       spelling = getattr(token.spelling, config.format.keyword_case)()
 
     ctx.outfile.write_at(self.position, spelling)
@@ -766,8 +786,10 @@ class OnOffSwitchNode(LayoutNode):
       spelling = "# cmake-format: on"
       if ctx.offswitch_location is None:
         logging.warning(
-            "'#cmake-format: on' with no corresponding 'off' at %d:%d",
-            token.begin.line, token.begin.col)
+          "'#cmake-format: on' with no corresponding 'off' at %d:%d",
+          token.begin.line,
+          token.begin.col,
+        )
       else:
         ctx.infile.seek(ctx.offswitch_location.offset, 0)
         copy_size = token.begin.offset - ctx.offswitch_location.offset
@@ -791,18 +813,18 @@ class StatementNode(LayoutNode):
   def __init__(self, pnode):
     super().__init__(pnode)
     self._layout_passes = [
-        (0, False),
-        (1, True),
-        (2, True),
-        (3, True),
-        (4, True),
-        (5, True),
+      (0, False),
+      (1, True),
+      (2, True),
+      (3, True),
+      (4, True),
+      (5, True),
     ]
 
   def reflow(self, stack_context, cursor, _=0):  # pylint: disable=unused-argument
     return super().reflow(
-        stack_context, cursor,
-        max(passno for passno, _ in self._layout_passes))
+      stack_context, cursor, max(passno for passno, _ in self._layout_passes)
+    )
 
   def get_prefix_width(self, config):
     prefix_width = len(self.name) + 1
@@ -814,8 +836,7 @@ class StatementNode(LayoutNode):
   def name(self):
     return self.children[0].pnode.children[0].spelling.lower()
 
-  def _validate_layout(
-      self, stack_context, start_extent, end_extent):
+  def _validate_layout(self, stack_context, start_extent, end_extent):
     config = stack_context.config
 
     # If the bounding box overflows the column limit then the layout is
@@ -828,8 +849,10 @@ class StatementNode(LayoutNode):
       # If the statement spelling is very long and there is enough content that
       # the content is forced to wrap, then we require the statement content to
       # nest.
-      if (size[0] > 1 and
-          self.get_prefix_width(config) > config.format.max_prefix_chars):
+      if (
+        size[0] > 1
+        and self.get_prefix_width(config) > config.format.max_prefix_chars
+      ):
         return False
     return True
 
@@ -880,8 +903,8 @@ class StatementNode(LayoutNode):
     # parentheses.
     child = children.pop(0)
     assert child.node_type is NodeType.ARGGROUP, (
-        "Expected ARGGROUP node, but got {} at {}"
-        .format(child.node_type, child.pnode))
+      f"Expected ARGGROUP node, but got {child.node_type} at {child.pnode}"
+    )
     # Whether or not an ARGGROUP is statement terminal is kind of a weird
     # notion, but as a sentinel for the future "number of open parens" we'll
     # go ahead and mark it.
@@ -897,8 +920,9 @@ class StatementNode(LayoutNode):
     assert children
     prev = child
     child = children.pop(0)
-    assert child.node_type == NodeType.RPAREN, \
-        "Expected RPAREN but got {}".format(child.node_type)
+    assert child.node_type == NodeType.RPAREN, (
+      f"Expected RPAREN but got {child.node_type}"
+    )
 
     # NOTE(josh): dangle parens if it wont fit on the current line or
     # if the user has requested us to always do so
@@ -924,13 +948,14 @@ class StatementNode(LayoutNode):
       dangle_cursor = Cursor(column_cursor[0], start_cursor[1])
     elif config.format.dangle_align == "prefix-indent":
       dangle_cursor = Cursor(
-          column_cursor[0], start_cursor[1] + config.format.tab_size)
+        column_cursor[0], start_cursor[1] + config.format.tab_size
+      )
     elif config.format.dangle_align == "child":
       dangle_cursor = Cursor(*column_cursor)
     else:
       raise ValueError(
-          "Unexpected config.format.dangle_align: {}"
-          .format(config.format.dangle_align))
+        f"Unexpected config.format.dangle_align: {config.format.dangle_align}"
+      )
 
     if dangle_parens:
       cursor = dangle_cursor.clone()
@@ -946,8 +971,9 @@ class StatementNode(LayoutNode):
     if children:
       cursor[1] += 1
       child = children.pop(0)
-      assert child.node_type == NodeType.COMMENT, \
-          "Expected COMMENT after RPAREN but got {}".format(child.node_type)
+      assert child.node_type == NodeType.COMMENT, (
+        f"Expected COMMENT after RPAREN but got {child.node_type}"
+      )
       assert not children
       savecursor = cursor.clone()
       cursor = child.reflow(stack_context, cursor, passno)
@@ -970,8 +996,8 @@ class StatementNode(LayoutNode):
         # undangle it since the oversized comment didn't fit anyway.
         cursor = rparen.reflow(stack_context, initial_rparen_cursor, passno)
         cursor = child.reflow(
-            stack_context, Cursor(savecursor[0] + 1, start_cursor[1]),
-            passno)
+          stack_context, Cursor(savecursor[0] + 1, start_cursor[1]), passno
+        )
 
       self._reflow_valid &= child.reflow_valid
       self._colextent = max(self._colextent, child.colextent)
@@ -994,13 +1020,13 @@ class AtWordStatementNode(LayoutNode):
   def __init__(self, pnode):
     super().__init__(pnode)
     self._layout_passes = [
-        (0, False),
+      (0, False),
     ]
 
   def reflow(self, stack_context, cursor, _=0):  # pylint: disable=unused-argument
     return super().reflow(
-        stack_context, cursor,
-        max(passno for passno, _ in self._layout_passes))
+      stack_context, cursor, max(passno for passno, _ in self._layout_passes)
+    )
 
   def _reflow(self, stack_context, cursor, passno):
     # pylint: disable=too-many-statements
@@ -1023,8 +1049,9 @@ class AtWordStatementNode(LayoutNode):
     if children:
       cursor[1] += 1
       child = children.pop(0)
-      assert child.node_type == NodeType.COMMENT, \
-          "Expected COMMENT after RPAREN but got {}".format(child.node_type)
+      assert child.node_type == NodeType.COMMENT, (
+        f"Expected COMMENT after RPAREN but got {child.node_type}"
+      )
       assert not children
       savecursor = cursor.clone()
       cursor = child.reflow(stack_context, cursor, passno)
@@ -1036,8 +1063,8 @@ class AtWordStatementNode(LayoutNode):
         # dangle it was due to the oversized comment line, then we need to
         # undangle it since the oversized comment didn't fit anyway.
         cursor = child.reflow(
-            stack_context, Cursor(savecursor[0] + 1, start_cursor[1]),
-            passno)
+          stack_context, Cursor(savecursor[0] + 1, start_cursor[1]), passno
+        )
 
       self._reflow_valid &= child.reflow_valid
       self._colextent = max(self._colextent, child.colextent)
@@ -1058,12 +1085,12 @@ class KwargGroupNode(LayoutNode):
   def __init__(self, pnode):
     super().__init__(pnode)
     self._layout_passes = [
-        (0, False),
-        (1, False),
-        (2, False),
-        (3, False),
-        (4, False),
-        (5, True),
+      (0, False),
+      (1, False),
+      (2, False),
+      (3, False),
+      (4, False),
+      (5, True),
     ]
 
   def has_terminal_comment(self):
@@ -1075,8 +1102,7 @@ class KwargGroupNode(LayoutNode):
   def name(self):
     return self.children[0].pnode.children[0].spelling.upper()
 
-  def _validate_layout(
-      self, stack_context, start_extent, end_extent):
+  def _validate_layout(self, stack_context, start_extent, end_extent):
     config = stack_context.config
 
     # If the bounding box overflows the column limit then the layout is
@@ -1101,8 +1127,7 @@ class KwargGroupNode(LayoutNode):
     # Keyword node should have exactly two children, the keyword and the
     # argument group.
     assert len(self.children) <= 2, (
-        "Expected at most 2 children in KWargGroup, got {}"
-        .format(len(self.children))
+      f"Expected at most 2 children in KWargGroup, got {len(self.children)}"
     )
 
     # Layout of the keyword is always the same, we just write it out
@@ -1129,7 +1154,8 @@ class KwargGroupNode(LayoutNode):
     # keyword = get_normalized_kwarg(child.pnode.children[0])
     if self._wrap:
       column_cursor = Cursor(
-          cursor[0] + 1, start_cursor[1] + config.format.tab_size)
+        cursor[0] + 1, start_cursor[1] + config.format.tab_size
+      )
     else:
       column_cursor = cursor + (0, 1)
 
@@ -1160,9 +1186,7 @@ def sort_arguments(children):
     if child.pnode.node_type is NodeType.ARGUMENT:
       argument_nodes.append(child)
   argument_nodes = sorted(argument_nodes, key=filename_node_key)
-  nodemap = {
-      id(node): idx + 1 for idx, node in enumerate(argument_nodes)
-  }
+  nodemap = {id(node): idx + 1 for idx, node in enumerate(argument_nodes)}
   sortlist = []
 
   keyidx = 0
@@ -1200,11 +1224,11 @@ class PargGroupNode(LayoutNode):
     super().__init__(pnode)
     self._max_pargs_hwrap = None
     self._layout_passes = [
-        (0, False),
-        (1, False),
-        (2, False),
-        (3, False),
-        (4, True),
+      (0, False),
+      (1, False),
+      (2, False),
+      (3, False),
+      (4, True),
     ]
 
   def has_terminal_comment(self):
@@ -1215,17 +1239,21 @@ class PargGroupNode(LayoutNode):
     return self.children[-1].has_terminal_comment()
 
   def lock(self, config, stmt_depth=0):
-    if (config.format.autosort and
-        isinstance(self.pnode, PositionalGroupNode) and
-        self.pnode.sortable):
+    if (
+      config.format.autosort
+      and isinstance(self.pnode, PositionalGroupNode)
+      and self.pnode.sortable
+    ):
       self._children = sort_arguments(self._children)
 
     super().lock(config, stmt_depth)
 
     self._max_pargs_hwrap = config.format.max_pargs_hwrap
-    if (isinstance(self.pnode, PositionalGroupNode)
-        and self.pnode.spec is not None
-        and self.pnode.spec.max_pargs_hwrap is not None):
+    if (
+      isinstance(self.pnode, PositionalGroupNode)
+      and self.pnode.spec is not None
+      and self.pnode.spec.max_pargs_hwrap is not None
+    ):
       self._max_pargs_hwrap = self.pnode.spec.max_pargs_hwrap
 
   def _reflow(self, stack_context, cursor, passno):
@@ -1254,9 +1282,7 @@ class PargGroupNode(LayoutNode):
         # This is the first child of the arg group so the cursor is already
         # at the right location and theres nothing for us to update
         rowcount = 1
-      elif (is_line_comment(prev)
-            or prev.has_terminal_comment()
-            or self._wrap):
+      elif is_line_comment(prev) or prev.has_terminal_comment() or self._wrap:
         column_cursor[0] = cursor[0] + 1
         cursor = Cursor(*column_cursor)
         rowcount += 1
@@ -1294,9 +1320,11 @@ class PargGroupNode(LayoutNode):
         # it's status as a line comment and not put it after another argument.
         # Note that tag comments are always line comments, and never consumed
         # as argument comments.
-        if ((prev and prev.node_type in SCALAR_TYPES) and
-            child.node_type is NodeType.COMMENT and
-            not child.is_tag()):
+        if (
+          (prev and prev.node_type in SCALAR_TYPES)
+          and child.node_type is NodeType.COMMENT
+          and not child.is_tag()
+        ):
           needs_wrap = True
 
         if needs_wrap:
@@ -1318,7 +1346,7 @@ class PargGroupNode(LayoutNode):
     # ArgGroup. Therefore, we must invalidate here, rather than forcing
     # _vertical above.
     if is_cmdline:
-      self._reflow_valid &= (rowcount <= config.format.max_rows_cmdline)
+      self._reflow_valid &= rowcount <= config.format.max_rows_cmdline
     elif numpargs > self._max_pargs_hwrap:
       self._reflow_valid &= self._wrap
 
@@ -1332,15 +1360,18 @@ def count_subgroups(children):
   """
   numgroups = 0
   for child in children:
-    if child.node_type in (NodeType.KWARGGROUP, NodeType.PARGGROUP,
-                           NodeType.PARENGROUP):
+    if child.node_type in (
+      NodeType.KWARGGROUP,
+      NodeType.PARGGROUP,
+      NodeType.PARENGROUP,
+    ):
       numgroups += 1
     elif child.node_type in (NodeType.COMMENT, NodeType.ONOFFSWITCH):
       continue
     else:
       raise ValueError(
-          "Unexpected node type {} as child of ArgGroupNode"
-          .format(child.node_type))
+        f"Unexpected node type {child.node_type} as child of ArgGroupNode"
+      )
   return numgroups
 
 
@@ -1355,22 +1386,23 @@ class ArgGroupNode(LayoutNode):
     super().__init__(pnode)
     self._max_subgroups_hwrap = None
     self._layout_passes = [
-        (0, False),
-        (1, False),
-        (2, False),
-        (3, False),
-        (4, True),
-        (5, True),
+      (0, False),
+      (1, False),
+      (2, False),
+      (3, False),
+      (4, True),
+      (5, True),
     ]
 
   def lock(self, config, stmt_depth=0):
     super().lock(config, stmt_depth)
     self._max_subgroups_hwrap = config.format.max_subgroups_hwrap
-    if (hasattr(self.pnode, "cmdspec")
-        and getattr(self.pnode, "cmdspec") is not None
-        and getattr(self.pnode, "cmdspec").max_subgroups_hwrap is not None):
-      self._max_subgroups_hwrap = (
-          getattr(self.pnode, "cmdspec").max_subgroups_hwrap)
+    if (
+      hasattr(self.pnode, "cmdspec")
+      and self.pnode.cmdspec is not None
+      and self.pnode.cmdspec.max_subgroups_hwrap is not None
+    ):
+      self._max_subgroups_hwrap = self.pnode.cmdspec.max_subgroups_hwrap
 
   def has_terminal_comment(self):
     """
@@ -1378,8 +1410,10 @@ class ArgGroupNode(LayoutNode):
     KWARGGROUP subtrees. Any terminal comment will belong to one of
     it's children.
     """
-    return self.children and (self.children[-1].node_type is NodeType.COMMENT or
-                              self.children[-1].has_terminal_comment())
+    return self.children and (
+      self.children[-1].node_type is NodeType.COMMENT
+      or self.children[-1].has_terminal_comment()
+    )
 
   def _reflow(self, stack_context, cursor, passno):
     config = stack_context.config
@@ -1400,9 +1434,7 @@ class ArgGroupNode(LayoutNode):
         # This is the first child of the arg group so the cursor is already
         # at the right location and theres nothing for us to update
         is_first_in_row = True
-      elif (is_line_comment(prev)
-            or prev.has_terminal_comment()
-            or self._wrap):
+      elif is_line_comment(prev) or prev.has_terminal_comment() or self._wrap:
         column_cursor[0] += 1
         cursor = column_cursor.clone()
         is_first_in_row = True
@@ -1476,12 +1508,12 @@ class ParenGroupNode(LayoutNode):
   def __init__(self, pnode):
     super().__init__(pnode)
     self._layout_passes = [
-        (0, False),
-        (1, False),
-        (2, False),
-        (3, False),
-        (4, False),
-        (5, True),
+      (0, False),
+      (1, False),
+      (2, False),
+      (3, False),
+      (4, False),
+      (5, True),
     ]
 
   def has_terminal_comment(self):
@@ -1492,8 +1524,7 @@ class ParenGroupNode(LayoutNode):
     if children:
       children.pop(0)
 
-    return (children
-            and children[-1].pnode.children[0].type == TokenType.COMMENT)
+    return children and children[-1].pnode.children[0].type == TokenType.COMMENT
 
   def _reflow(self, stack_context, cursor, passno):
     config = stack_context.config
@@ -1524,9 +1555,7 @@ class ParenGroupNode(LayoutNode):
       elif prev.node_type == NodeType.LPAREN:
         # No space after LParen
         pass
-      elif (is_line_comment(prev)
-            or prev.has_terminal_comment()
-            or self._wrap):
+      elif is_line_comment(prev) or prev.has_terminal_comment() or self._wrap:
         cursor[1] = column_cursor[1]
         cursor[0] += 1
       elif child.node_type == NodeType.RPAREN:
@@ -1623,7 +1652,8 @@ class FlowControlNode(LayoutNode):
     child = children.pop(0)
     assert child.node_type == NodeType.BODY
     cursor = child.reflow(
-        stack_context, column_cursor + (0, config.format.tab_size), passno)
+      stack_context, column_cursor + (0, config.format.tab_size), passno
+    )
     self._reflow_valid &= child.reflow_valid
     self._colextent = max(self._colextent, child.colextent)
     column_cursor[0] = cursor[0] + 1
@@ -1641,8 +1671,9 @@ class FlowControlNode(LayoutNode):
         break
       child = children.pop(0)
       assert child.node_type == NodeType.BODY
-      cursor = child.reflow(stack_context, column_cursor +
-                            (0, config.format.tab_size), passno)
+      cursor = child.reflow(
+        stack_context, column_cursor + (0, config.format.tab_size), passno
+      )
       self._reflow_valid &= child.reflow_valid
       self._colextent = max(self._colextent, child.colextent)
       column_cursor[0] = cursor[0] + 1
@@ -1669,9 +1700,11 @@ class CommentNode(LayoutNode):
     Compute the size of a comment block
     """
     config = stack_context.config
-    if (len(self.pnode.children) == 1
-        and isinstance(self.pnode.children[0], lex.Token)
-        and self.pnode.children[0].type == TokenType.BRACKET_COMMENT):
+    if (
+      len(self.pnode.children) == 1
+      and isinstance(self.pnode.children[0], lex.Token)
+      and self.pnode.children[0].type == TokenType.BRACKET_COMMENT
+    ):
       # TODO(josh): cache content and lines and re-use in _write
       content = normalize_line_endings(self.pnode.children[0].spelling)
 
@@ -1692,7 +1725,8 @@ class CommentNode(LayoutNode):
     allocation = config.format.linewidth - cursor[1]
     with stack_context.push_node(self):
       self._lines = lines = list(
-          format_comment_lines(self.pnode, stack_context, allocation))
+        format_comment_lines(self.pnode, stack_context, allocation)
+      )
     self._colextent = cursor[1] + max(len(line) for line in lines)
 
     increment = (len(lines) - 1, len(lines[-1]))
@@ -1702,9 +1736,11 @@ class CommentNode(LayoutNode):
     if not ctx.is_active():
       return
 
-    if (len(self.pnode.children) == 1
-        and isinstance(self.pnode.children[0], lex.Token)
-        and self.pnode.children[0].type == TokenType.BRACKET_COMMENT):
+    if (
+      len(self.pnode.children) == 1
+      and isinstance(self.pnode.children[0], lex.Token)
+      and self.pnode.children[0].type == TokenType.BRACKET_COMMENT
+    ):
       content = normalize_line_endings(self.pnode.children[0].spelling)
       ctx.outfile.write_at(self.position, content)
     else:
@@ -1750,8 +1786,7 @@ def create_box_tree(pnode):
     if not isinstance(pchild, TreeNode):
       continue
 
-    if (pchild.node_type == NodeType.WHITESPACE
-        and pchild.count_newlines() < 2):
+    if pchild.node_type == NodeType.WHITESPACE and pchild.count_newlines() < 2:
       continue
 
     if pchild.node_type in MATCH_TYPES:
@@ -1873,9 +1908,9 @@ def dump_tree_for_test(nodes, outfile=None, indent=None, increment=None):
 
   for node in nodes:
     outfile.write(indent)
-    outfile.write("({}, {}, {}, {}, {}, [".format(
-        node.node_type, node.passno,
-        node.position[0], node.position[1], node.colextent))
+    outfile.write(
+      f"({node.node_type}, {node.passno}, {node.position[0]}, {node.position[1]}, {node.colextent}, ["
+    )
 
     if hasattr(node, 'children') and node.children:
       outfile.write('\n')
@@ -1906,18 +1941,20 @@ class CursorFile:
     return Cursor(*self._cursor)
 
   def assert_at(self, cursor):
-    assert (self._cursor[0] == cursor[0]
-            and self._cursor[1] == cursor[1]), \
-        "self._cursor=({},{}), write_at=({}, {}):\n{}".format(
-            self._cursor[0], self._cursor[1], cursor[0], cursor[1],
-            self.getvalue())
+    assert self._cursor[0] == cursor[0] and self._cursor[1] == cursor[1], (
+      f"self._cursor=({self._cursor[0]},{self._cursor[1]}), write_at=({cursor[0]}, {cursor[1]}):\n{self.getvalue()}"
+    )
 
   def assert_lt(self, cursor):
-    assert ((self._cursor[0] < cursor[0]) or (
-        self._cursor[0] == cursor[0] and self._cursor[1] <= cursor[1])), \
-        "self._cursor=({},{}), write_at=({}, {}):\n{}".format(
-            self._cursor[0], self._cursor[1], cursor[0], cursor[1],
-            self.getvalue().encode('utf-8', errors='replace'))
+    assert (self._cursor[0] < cursor[0]) or (
+      self._cursor[0] == cursor[0] and self._cursor[1] <= cursor[1]
+    ), "self._cursor=({},{}), write_at=({}, {}):\n{}".format(
+      self._cursor[0],
+      self._cursor[1],
+      cursor[0],
+      cursor[1],
+      self.getvalue().encode('utf-8', errors='replace'),
+    )
 
   def forge_cursor(self, cursor):
     self._cursor = cursor
@@ -1925,13 +1962,13 @@ class CursorFile:
   def write_at(self, cursor, text):
     self.assert_lt(cursor)
 
-    rows = (cursor[0] - self._cursor[0])
+    rows = cursor[0] - self._cursor[0]
     if rows:
       self._fobj.write(self._config.format.endl * rows)
       self._cursor[0] += rows
       self._cursor[1] = 0
 
-    cols = (cursor[1] - self._cursor[1])
+    cols = cursor[1] - self._cursor[1]
     if cols:
       self._fobj.write(' ' * cols)
       self._cursor[1] += cols
@@ -1989,7 +2026,9 @@ def write_tree(root_box, config, infile_content):
   root_box.write(config, ctx)
 
   if not ctx.is_active():
-    logging.warning("'# cmake-format: off' is never turned back 'on'"
-                    "at %d:%d", ctx.offswitch_location.line,
-                    ctx.offswitch_location.col)
+    logging.warning(
+      "'# cmake-format: off' is never turned back 'on'at %d:%d",
+      ctx.offswitch_location.line,
+      ctx.offswitch_location.col,
+    )
   return ctx.outfile.getvalue()

@@ -5,7 +5,10 @@ import logging
 from cmakelang import common
 from cmakelang import lex
 from cmakelang.parse.util import (
-    is_semantic_token, is_syntactic_token, is_whitespace_token, is_comment_token
+  is_semantic_token,
+  is_syntactic_token,
+  is_whitespace_token,
+  is_comment_token,
 )
 
 logger = logging.getLogger(__name__)
@@ -15,6 +18,7 @@ class NodeType(common.EnumObject):
   """
   Enumeration for AST nodes
   """
+
   _id_map = {}
 
 
@@ -47,6 +51,7 @@ class FlowType(common.EnumObject):
   """
   Enumeration for flow control types
   """
+
   _id_map = {}
 
 
@@ -92,7 +97,7 @@ class TreeNode:
     return newline_count
 
   def __repr__(self):
-    return '{}: {}'.format(self.__class__.__name__, self.get_location())
+    return f'{self.__class__.__name__}: {self.get_location()}'
 
   def get_tokens(self, out=None, kind=None):
     if out is None:
@@ -101,11 +106,11 @@ class TreeNode:
       kind = "all"
 
     match_group = {
-        "semantic": is_semantic_token,
-        "syntactic": is_syntactic_token,
-        "whitespace": is_whitespace_token,
-        "comment": is_comment_token,
-        "all": lambda x: True
+      "semantic": is_semantic_token,
+      "syntactic": is_syntactic_token,
+      "whitespace": is_whitespace_token,
+      "comment": is_comment_token,
+      "all": lambda x: True,
     }[kind]
 
     for child in self.children:
@@ -115,7 +120,7 @@ class TreeNode:
       elif isinstance(child, TreeNode):
         child.get_tokens(out, kind)
       else:
-        raise RuntimeError("Unexpected child of type {}".format(type(child)))
+        raise RuntimeError(f"Unexpected child of type {type(child)}")
     return out
 
   def get_semantic_tokens(self, out=None):

@@ -53,8 +53,7 @@ class TestVersionNumber(unittest.TestCase):
     self.assertEqual(self.init_version, match.group(1))
 
   def test_vscode_package_json(self):
-    filepath = os.path.join(
-        self.repodir, "vscode_extension/package.json")
+    filepath = os.path.join(self.repodir, "vscode_extension/package.json")
     with open(filepath) as infile:
       data = json.load(infile)
 
@@ -65,8 +64,7 @@ class TestVersionNumber(unittest.TestCase):
     self.assertEqual(json_version, self.init_version)
 
   def test_vscode_packagelock_json(self):
-    filepath = os.path.join(
-        self.repodir, "vscode_extension/package-lock.json")
+    filepath = os.path.join(self.repodir, "vscode_extension/package-lock.json")
     with open(filepath) as infile:
       data = json.load(infile)
 
@@ -84,8 +82,7 @@ class TestVersionNumber(unittest.TestCase):
     hruler = '-' * len(version_str)
     expect_str = version_str + "\n" + hruler
 
-    filepath = os.path.join(
-        self.repodir, "cmakelang/doc/changelog.rst")
+    filepath = os.path.join(self.repodir, "cmakelang/doc/changelog.rst")
     with open(filepath) as infile:
       content = infile.read()
     self.assertIn(expect_str, content)
@@ -98,8 +95,7 @@ class TestVersionNumber(unittest.TestCase):
     hruler = '-' * len(version_str)
     expect_str = hruler + "\n" + version_str + "\n" + hruler
 
-    filepath = os.path.join(
-        self.repodir, "cmakelang/doc/release_notes.rst")
+    filepath = os.path.join(self.repodir, "cmakelang/doc/release_notes.rst")
     with open(filepath) as infile:
       content = infile.read()
     self.assertIn(expect_str, content)

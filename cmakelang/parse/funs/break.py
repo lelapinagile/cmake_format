@@ -1,15 +1,12 @@
 from cmakelang import lex
-from cmakelang.parse.argument_nodes import (
-    ArgGroupNode,
-    PositionalGroupNode
-)
+from cmakelang.parse.argument_nodes import ArgGroupNode, PositionalGroupNode
 from cmakelang.parse.common import (
-    TreeNode,
-    NodeType,
+  TreeNode,
+  NodeType,
 )
 from cmakelang.parse.util import (
-    WHITESPACE_TOKENS,
-    should_break,
+  WHITESPACE_TOKENS,
+  should_break,
 )
 
 
@@ -42,8 +39,7 @@ def parse_empty(ctx, tokens, breakstack):
       continue
 
     # If it's a comment, then add it at the current depth
-    if tokens[0].type in (lex.TokenType.COMMENT,
-                          lex.TokenType.BRACKET_COMMENT):
+    if tokens[0].type in (lex.TokenType.COMMENT, lex.TokenType.BRACKET_COMMENT):
       child = TreeNode(NodeType.COMMENT)
       tree.children.append(child)
       child.children.append(tokens.pop(0))

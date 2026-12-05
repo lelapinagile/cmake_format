@@ -1,4 +1,3 @@
-
 import logging
 import sys
 
@@ -19,7 +18,7 @@ class ChoiceNode(list):
       tags.append("required")
     else:
       tags.append("optional")
-    return "node {}".format(tags)
+    return f"node {tags}"
 
 
 def parse(tokens):
@@ -44,8 +43,11 @@ def parse(tokens):
       next_group = ChoiceNode(required=True)
       parse_stack[-1][-1].append(next_group)
       parse_stack.append(next_group)
-    elif token.type in (TokenType.RSQ_BRACKET, TokenType.RA_BRACKET,
-                        TokenType.RPAREN):
+    elif token.type in (
+      TokenType.RSQ_BRACKET,
+      TokenType.RA_BRACKET,
+      TokenType.RPAREN,
+    ):
       parse_stack.pop(-1)
     elif token.type is TokenType.PIPE:
       parse_stack[-1].append([])
@@ -77,9 +79,9 @@ def dump_tree(nodes, outfile=None, indent=None):
     if isinstance(node, (Token, ChoiceNode)):
       linestr = repr(node)
     elif isinstance(node, list):
-      linestr = "choice {}".format(idx)
+      linestr = f"choice {idx}"
     else:
-      raise ValueError("Unexpected node type {}".format(type(node)))
+      raise ValueError(f"Unexpected node type {type(node)}")
     outfile.write(linestr)
     outfile.write('\n')
 
@@ -108,7 +110,7 @@ def main():
   if args.infile == "-":
     infile_arg = os.dup(sys.stdin.fileno())
 
-  with open(infile_arg, 'r') as infile:
+  with open(infile_arg) as infile:
     tokens = tokenize(infile.read())
   parse_tree = parse(tokens)
   dump_tree([parse_tree])

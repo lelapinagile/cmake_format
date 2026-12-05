@@ -5,18 +5,10 @@ import logging
 
 from cmakelang.common import InternalError
 from cmakelang import lex
-from cmakelang.parse.util import (
-    COMMENT_TOKENS, ONOFF_TOKENS, WHITESPACE_TOKENS
-)
-from cmakelang.parse.common import (
-    FlowType, NodeType, TreeNode
-)
-from cmakelang.parse.simple_nodes import (
-    CommentNode, OnOffNode, WhitespaceNode
-)
-from cmakelang.parse.statement_node import (
-    AtWordStatementNode, StatementNode
-)
+from cmakelang.parse.util import COMMENT_TOKENS, ONOFF_TOKENS, WHITESPACE_TOKENS
+from cmakelang.parse.common import FlowType, NodeType, TreeNode
+from cmakelang.parse.simple_nodes import CommentNode, OnOffNode, WhitespaceNode
+from cmakelang.parse.statement_node import AtWordStatementNode, StatementNode
 
 logger = logging.getLogger(__name__)
 
@@ -70,21 +62,21 @@ class BodyNode(TreeNode):
         tokens.pop(0)
       else:
         raise InternalError(
-            "Unexpected {} token at {}:{}"
-            .format(tokens[0].type.name,
-                    tokens[0].begin.line, tokens[0].begin.col))
+          f"Unexpected {tokens[0].type.name} token at {tokens[0].begin.line}:{tokens[0].begin.col}"
+        )
 
     return tree
 
 
 FlowControlBlock = collections.namedtuple(
-    "FlowControlBlock", ["open_stmt", "body", "close_stmt"])
+  "FlowControlBlock", ["open_stmt", "body", "close_stmt"]
+)
 
 
 class FlowControlNode(TreeNode):
   """Parent node of a flow-control statement set, including at least one opening
-     statement, a body, and a closing statement. if() tree's may contain
-     multiple opening statement and body pairs.
+  statement, a body, and a closing statement. if() tree's may contain
+  multiple opening statement and body pairs.
   """
 
   def __init__(self):
@@ -126,7 +118,7 @@ class FlowControlNode(TreeNode):
 
 class IfBlockNode(FlowControlNode):
   """IfBlocks are different than other `FlowControlNode` s in that they can
-     contain multiple bodies.
+  contain multiple bodies.
   """
 
   @classmethod
@@ -149,7 +141,8 @@ class IfBlockNode(FlowControlNode):
       tree.children.append(body)
       if prev_open_stmt is not None:
         tree.blocks.append(
-            FlowControlBlock(prev_open_stmt, prev_body, open_stmt))
+          FlowControlBlock(prev_open_stmt, prev_body, open_stmt)
+        )
 
       prev_open_stmt = open_stmt
       prev_body = body
@@ -158,6 +151,7 @@ class IfBlockNode(FlowControlNode):
       close_stmt = StatementNode.consume(ctx, tokens)
       tree.children.append(close_stmt)
       tree.blocks.append(
-          FlowControlBlock(prev_open_stmt, prev_body, close_stmt))
+        FlowControlBlock(prev_open_stmt, prev_body, close_stmt)
+      )
 
     return tree

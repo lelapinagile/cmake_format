@@ -1,9 +1,7 @@
 import logging
 
 from cmakelang.lex import TokenType
-from cmakelang.parse.argument_nodes import (
-    StandardArgTree,
-    StandardParser)
+from cmakelang.parse.argument_nodes import StandardArgTree, StandardParser
 from cmakelang.parse.util import get_first_semantic_token
 
 logger = logging.getLogger(__name__)
@@ -14,24 +12,24 @@ def null_parser(ctx, tokens, breakstack):  # pylint: disable=unused-argument
 
 
 SORT_KWARGS = {
-    "COMPARE": StandardParser(1, flags=["STRING", "FILE_BASENAME"]),
-    "CASE": StandardParser(1, flags=["SENSITIVE", "INSENSITIVE"]),
-    "ORDER": StandardParser(1, flags=["ASCENDING", "DESCENDING"])
+  "COMPARE": StandardParser(1, flags=["STRING", "FILE_BASENAME"]),
+  "CASE": StandardParser(1, flags=["SENSITIVE", "INSENSITIVE"]),
+  "ORDER": StandardParser(1, flags=["ASCENDING", "DESCENDING"]),
 }
 
 TRANSFORM_KWARGS = {
-    # actions
-    "APPEND": StandardParser(1),
-    "PREPEND": StandardParser(1),
-    "TOLOWER": null_parser,
-    "TOUPPER": null_parser,
-    "STRIP": null_parser,
-    "GENEX_STRIP": null_parser,
-    "REPLACE": StandardParser(2),
-    # selectors
-    "AT": StandardParser("+"),
-    "FOR": StandardParser("2+"),
-    "REGEX": StandardParser(1)
+  # actions
+  "APPEND": StandardParser(1),
+  "PREPEND": StandardParser(1),
+  "TOLOWER": null_parser,
+  "TOUPPER": null_parser,
+  "STRIP": null_parser,
+  "GENEX_STRIP": null_parser,
+  "REPLACE": StandardParser(2),
+  # selectors
+  "AT": StandardParser("+"),
+  "FOR": StandardParser("2+"),
+  "REGEX": StandardParser(1),
 }
 
 
@@ -79,53 +77,64 @@ def parse_list(ctx, tokens, breakstack):
   """
 
   descriminator_token = get_first_semantic_token(tokens)
-  if (descriminator_token is None or
-      descriminator_token.type is TokenType.RIGHT_PAREN):
+  if (
+    descriminator_token is None
+    or descriminator_token.type is TokenType.RIGHT_PAREN
+  ):
     location = ()
     if tokens:
       location = tokens[0].get_location()
     logger.warning("Invalid empty list() command at %s", location)
     ctx.lint_ctx.record_lint("E1120", location=location)
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   if descriminator_token.type is TokenType.DEREF:
     ctx.lint_ctx.record_lint(
-        "C0114", location=descriminator_token.get_location())
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+      "C0114", location=descriminator_token.get_location()
+    )
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   descriminator = descriminator_token.spelling.upper()
   parsemap = {
-      "LENGTH": StandardParser(3, flags=["LENGTH"]),
-      "GET": StandardParser("4+", flags=["GET"]),
-      "JOIN": StandardParser(4, flags=["JOIN"]),
-      "SUBLIST": StandardParser(5, flags=["SUBLIST"]),
-      "FIND": StandardParser(4, flags=["FIND"]),
-      "APPEND": StandardParser("2+", flags=["APPEND"]),
-      "FILTER": StandardParser(
-          5, flags=["FILTER", "INCLUDE", "EXCLUDE", "REGEX"]),
-      "INSERT": StandardParser("4+", flags=["INSERT"]),
-      "POP_BACK": StandardParser("2+", flags=["POP_BACK"]),
-      "POP_FRONT": StandardParser("2+", flags=["POP_FRONT"]),
-      "PREPEND": StandardParser("2+", flags=["PREPEND"]),
-      "REMOVE_ITEM": StandardParser("3+", flags=["REMOVE_ITEM"]),
-      "REMOVE_AT": StandardParser("3+", flags=["REMOVE_AT"]),
-      "REMOVE_DUPLICATES": StandardParser(2, flags=["REMOVE_DUPLICATES"]),
-      "TRANSFORM": StandardParser(
-          2, flags=["TRANSFORM"], kwargs=TRANSFORM_KWARGS),
-      "REVERSE": StandardParser(2, flags=["REVERSE"]),
-      "SORT": StandardParser(2, flags=["SORT"], kwargs=SORT_KWARGS)
+    "LENGTH": StandardParser(3, flags=["LENGTH"]),
+    "GET": StandardParser("4+", flags=["GET"]),
+    "JOIN": StandardParser(4, flags=["JOIN"]),
+    "SUBLIST": StandardParser(5, flags=["SUBLIST"]),
+    "FIND": StandardParser(4, flags=["FIND"]),
+    "APPEND": StandardParser("2+", flags=["APPEND"]),
+    "FILTER": StandardParser(
+      5, flags=["FILTER", "INCLUDE", "EXCLUDE", "REGEX"]
+    ),
+    "INSERT": StandardParser("4+", flags=["INSERT"]),
+    "POP_BACK": StandardParser("2+", flags=["POP_BACK"]),
+    "POP_FRONT": StandardParser("2+", flags=["POP_FRONT"]),
+    "PREPEND": StandardParser("2+", flags=["PREPEND"]),
+    "REMOVE_ITEM": StandardParser("3+", flags=["REMOVE_ITEM"]),
+    "REMOVE_AT": StandardParser("3+", flags=["REMOVE_AT"]),
+    "REMOVE_DUPLICATES": StandardParser(2, flags=["REMOVE_DUPLICATES"]),
+    "TRANSFORM": StandardParser(
+      2, flags=["TRANSFORM"], kwargs=TRANSFORM_KWARGS
+    ),
+    "REVERSE": StandardParser(2, flags=["REVERSE"]),
+    "SORT": StandardParser(2, flags=["SORT"], kwargs=SORT_KWARGS),
   }
 
   if descriminator not in parsemap:
     logger.warning(
-        "Indeterminate form of file() command \"%s\" at %s", descriminator,
-        tokens[0].location())
+      "Indeterminate form of file() command \"%s\" at %s",
+      descriminator,
+      tokens[0].location(),
+    )
     ctx.lint_ctx.record_lint(
-        "E1126", location=descriminator_token.get_location())
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+      "E1126", location=descriminator_token.get_location()
+    )
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   return parsemap[descriminator](ctx, tokens, breakstack)
 

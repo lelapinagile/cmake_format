@@ -27,8 +27,9 @@ def iter_filelist(rootdir, include_patterns, exclude_patterns):
     if relpath_cwd == ".":
       relpath_cwd = ""
 
-    exclude_cwd = any(pattern.match(relpath_cwd)
-                      for pattern in exclude_patterns)
+    exclude_cwd = any(
+      pattern.match(relpath_cwd) for pattern in exclude_patterns
+    )
     if exclude_cwd:
       dirnames[:] = []
       continue
@@ -36,14 +37,12 @@ def iter_filelist(rootdir, include_patterns, exclude_patterns):
     dirnames[:] = sorted(dirnames)
     for filename in filenames:
       relpath_filename = os.path.join(relpath_cwd, filename)
-      include_filename = (
-          any(pattern.match(filename) for pattern in include_patterns) or
-          any(pattern.match(relpath_filename) for pattern in include_patterns)
-      )
-      exclude_filename = (
-          any(pattern.match(filename) for pattern in exclude_patterns) or
-          any(pattern.match(relpath_filename) for pattern in exclude_patterns)
-      )
+      include_filename = any(
+        pattern.match(filename) for pattern in include_patterns
+      ) or any(pattern.match(relpath_filename) for pattern in include_patterns)
+      exclude_filename = any(
+        pattern.match(filename) for pattern in exclude_patterns
+      ) or any(pattern.match(relpath_filename) for pattern in exclude_patterns)
 
       if include_filename and not exclude_filename:
         yield relpath_filename
@@ -112,8 +111,10 @@ class DontScrewUsers(unittest.TestCase):
       self.clonedir = self.repository.rsplit("/", 1)[1]
     clonepath = os.path.join(self.TMPDIR, self.clonedir)
     if not os.path.exists(os.path.join(clonepath, ".git")):
-      subprocess.check_call(["git", "clone", "--depth", "1",
-                             self.repository, self.clonedir], cwd=self.TMPDIR)
+      subprocess.check_call(
+        ["git", "clone", "--depth", "1", self.repository, self.clonedir],
+        cwd=self.TMPDIR,
+      )
 
     env = os.environ.copy()
     thisdir = os.path.dirname(__file__)
@@ -127,9 +128,8 @@ class DontScrewUsers(unittest.TestCase):
     fmtcmd += ["-i"]
 
     pathiter = iter_filelist(
-        clonepath,
-        self.include_patterns,
-        self.exclude_patterns)
+      clonepath, self.include_patterns, self.exclude_patterns
+    )
 
     nsuccess = 0
     failed_files = []
@@ -140,7 +140,7 @@ class DontScrewUsers(unittest.TestCase):
       else:
         failed_files.append(relpath)
 
-    print("{}: Successfully ran on {} files".format(self.clonedir, nsuccess))
+    print(f"{self.clonedir}: Successfully ran on {nsuccess} files")
     if failed_files:
       print("  " + "\n  ".join(failed_files))
 
@@ -151,9 +151,7 @@ class DontScrewUsers(unittest.TestCase):
     self.repository = os.sep.join(thisdir.split(os.sep)[:-2])
     self.configpath = ".cmake-format.py"
     self.last_known_good = "efb0d6256fcbc4a3cfad9f5ebdaa34172d230ea2"
-    self.exclude_patterns += [
-        r"test_latin.*\.cmake"
-    ]
+    self.exclude_patterns += [r"test_latin.*\.cmake"]
 
   def test_elektra(self):
     self.repository = "https://github.com/sanssecours/elektra"
@@ -169,8 +167,8 @@ class DontScrewUsers(unittest.TestCase):
     self.configpath = "cmake-format.py"
     self.last_known_good = "e32c0b3279df76d68c93724f476dfcf0c1c44fa5"
     self.exclude_patterns += [
-        r".*\.h\.cmake",
-        r".*Dockerfile\.cmake",
+      r".*\.h\.cmake",
+      r".*Dockerfile\.cmake",
     ]
 
   def test_aom(self):
@@ -187,9 +185,7 @@ class DontScrewUsers(unittest.TestCase):
     self.repository = "https://github.com/KhronosGroup/Vulkan-ValidationLayers"
     self.configpath = "scripts/cmake-format.py"
     self.last_known_good = "adbfa85caafb5f240474dd2ae2414f0b78026a3f"
-    self.exclude_patterns += [
-        ".*build-android/cmake/layerlib/CMakeLists.txt"
-    ]
+    self.exclude_patterns += [".*build-android/cmake/layerlib/CMakeLists.txt"]
 
   def test_vulkan_validation_loader(self):
     self.repository = "https://github.com/KhronosGroup/Vulkan-Loader"

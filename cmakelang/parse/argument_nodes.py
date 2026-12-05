@@ -6,19 +6,22 @@ from cmakelang import lex
 from cmakelang.common import InternalError
 from cmakelang.parse.printer import dump_tree_tostr
 from cmakelang.parse.util import (
-    comment_belongs_up_tree,
-    get_normalized_kwarg,
-    get_tag,
-    npargs_is_exact,
-    pargs_are_full,
-    IMPLICIT_PARG_TYPES,
-    CommandSpec,
-    PositionalSpec,
-    WHITESPACE_TOKENS,
-    should_break,
+  comment_belongs_up_tree,
+  get_normalized_kwarg,
+  get_tag,
+  npargs_is_exact,
+  pargs_are_full,
+  IMPLICIT_PARG_TYPES,
+  CommandSpec,
+  PositionalSpec,
+  WHITESPACE_TOKENS,
+  should_break,
 )
 from cmakelang.parse.common import (
-    NodeType, ParenBreaker, KwargBreaker, TreeNode
+  NodeType,
+  ParenBreaker,
+  KwargBreaker,
+  TreeNode,
 )
 from cmakelang.parse.simple_nodes import CommentNode, OnOffNode
 
@@ -30,7 +33,7 @@ DEFAULT_PSPEC = PositionalSpec("*")
 
 class ArgGroupNode(TreeNode):
   """A group-of-groups. Top-level for the argument subtree of a statement, as
-     well as the argument subtree of a keyword."""
+  well as the argument subtree of a keyword."""
 
   def __init__(self):
     super().__init__(NodeType.ARGGROUP)
@@ -39,13 +42,13 @@ class ArgGroupNode(TreeNode):
 
 class StandardArgTree(ArgGroupNode):
   """Argument tree for most cmake-statement commands. Generically arguments
-     are composed of a positional argument list, followed by one or more
-     keyword arguments, followed by one or more flags::
+  are composed of a positional argument list, followed by one or more
+  keyword arguments, followed by one or more flags::
 
-      command_name(parg1 parg2 parg3...
-              KEYWORD1 kwarg1 kwarg2...
-              KEYWORD2 kwarg3 kwarg4...
-              FLAG1 FLAG2 FLAG3)
+   command_name(parg1 parg2 parg3...
+           KEYWORD1 kwarg1 kwarg2...
+           KEYWORD2 kwarg3 kwarg4...
+           FLAG1 FLAG2 FLAG3)
 
   """
 
@@ -67,7 +70,8 @@ class StandardArgTree(ArgGroupNode):
 
       # NOTE(josh): inner sorted() needed for stable sort.
       missing_kwargs = sorted(
-          (lintid, word) for word, lintid in sorted(required_kwargs.items()))
+        (lintid, word) for word, lintid in sorted(required_kwargs.items())
+      )
       for lintid, word in missing_kwargs:
         lint_ctx.record_lint(lintid, word, location=location)
 
@@ -104,8 +108,11 @@ class StandardArgTree(ArgGroupNode):
     # TODO(josh): double check the reasoning for this. I think it might be
     # mistaken and unnecessary
     default_spec = DEFAULT_PSPEC
-    if (len(pargspecs) == 1 and pargspecs[0].legacy
-        and not npargs_is_exact(pargspecs[0].nargs)):
+    if (
+      len(pargspecs) == 1
+      and pargspecs[0].legacy
+      and not npargs_is_exact(pargspecs[0].nargs)
+    ):
       default_spec = pargspecs.pop(0)
 
     all_flags = list(default_spec.flags)
@@ -113,7 +120,8 @@ class StandardArgTree(ArgGroupNode):
       all_flags.extend(pspec.flags)
 
     kwarg_breakstack = breakstack + [
-        KwargBreaker(list(kwargs.keys()) + all_flags)]
+      KwargBreaker(list(kwargs.keys()) + all_flags)
+    ]
 
     while tokens:
       # If it is a whitespace token then put it directly in the parse tree at
@@ -123,16 +131,17 @@ class StandardArgTree(ArgGroupNode):
         continue
 
       # If it's a comment, then add it at the current depth
-      if tokens[0].type in (lex.TokenType.COMMENT,
-                            lex.TokenType.BRACKET_COMMENT):
+      if tokens[0].type in (
+        lex.TokenType.COMMENT,
+        lex.TokenType.BRACKET_COMMENT,
+      ):
         if comment_belongs_up_tree(ctx, tokens, tree, breakstack):
           break
         tree.children.append(CommentNode.consume(ctx, tokens))
         continue
 
       # If it's a sentinel comment, then add it at the current depth
-      if tokens[0].type in (lex.TokenType.FORMAT_OFF,
-                            lex.TokenType.FORMAT_ON):
+      if tokens[0].type in (lex.TokenType.FORMAT_OFF, lex.TokenType.FORMAT_ON):
         tree.children.append(OnOffNode.consume(ctx, tokens))
         continue
 
@@ -163,7 +172,8 @@ class StandardArgTree(ArgGroupNode):
       if word in kwargs:
         with ctx.pusharg(tree):
           subtree = KeywordGroupNode.parse(
-              ctx, tokens, word, kwargs[word], kwarg_breakstack)
+            ctx, tokens, word, kwargs[word], kwarg_breakstack
+          )
         tree.kwarg_groups.append(subtree)
       else:
         if pargspecs:
@@ -178,17 +188,19 @@ class StandardArgTree(ArgGroupNode):
               continue
             other_flags.append(flag)
         positional_breakstack = breakstack + [
-            KwargBreaker(list(kwargs.keys()) + other_flags)]
+          KwargBreaker(list(kwargs.keys()) + other_flags)
+        ]
 
         with ctx.pusharg(tree):
           subtree = PositionalGroupNode.parse2(
-              ctx, tokens, pspec, positional_breakstack)
+            ctx, tokens, pspec, positional_breakstack
+          )
           tree.parg_groups.append(subtree)
 
       if len(tokens) >= ntokens:
         raise InternalError(
-            "parsed an empty subtree at {}:\n  {}\n pspec: {}"
-            .format(tokens[0], dump_tree_tostr([tree]), pspec))
+          f"parsed an empty subtree at {tokens[0]}:\n  {dump_tree_tostr([tree])}\n pspec: {pspec}"
+        )
       tree.children.append(subtree)
     return tree
 
@@ -211,15 +223,17 @@ class StandardArgTree(ArgGroupNode):
       pargspecs = [PositionalSpec(npargs, flags=flags, legacy=True)]
     else:
       assert isinstance(npargs, (list, tuple)), (
-          "Invalid positional group specification of type {}"
-          .format(type(npargs).__name__))
+        f"Invalid positional group specification of type {type(npargs).__name__}"
+      )
       assert flags is None, (
-          "Invalid usage of old-style 'flags' parameter with new style"
-          " positional group specifications")
+        "Invalid usage of old-style 'flags' parameter with new style"
+        " positional group specifications"
+      )
       pargspecs = npargs
 
     return cls.parse2(
-        ctx, tokens, CommandSpec("<none>", pargspecs), kwargs, breakstack)
+      ctx, tokens, CommandSpec("<none>", pargspecs), kwargs, breakstack
+    )
 
 
 class StandardParser:
@@ -238,7 +252,8 @@ class StandardParser:
 
   def __call__(self, ctx, tokens, breakstack):
     return StandardArgTree.parse(
-        ctx, tokens, self.npargs, self.kwargs, self.flags, breakstack)
+      ctx, tokens, self.npargs, self.kwargs, self.flags, breakstack
+    )
 
 
 class StandardParser2:
@@ -262,12 +277,13 @@ class StandardParser2:
 
   def __call__(self, ctx, tokens, breakstack):
     return StandardArgTree.parse2(
-        ctx, tokens, self.cmdspec, self.funtree, breakstack)
+      ctx, tokens, self.cmdspec, self.funtree, breakstack
+    )
 
 
 class KeywordNode(TreeNode):
   """Node that stores a single keyword token and possibly it's associated
-     comments."""
+  comments."""
 
   def __init__(self):
     super().__init__(NodeType.KEYWORD)
@@ -296,8 +312,9 @@ class KeywordGroupNode(TreeNode):
     """
     Parse a standard `KWARG arg1 arg2 arg3...` style keyword argument list.
     """
-    assert tokens[0].spelling.upper() == word.upper(), \
-        "somehow dispatched wrong kwarg parse"
+    assert tokens[0].spelling.upper() == word.upper(), (
+      "somehow dispatched wrong kwarg parse"
+    )
 
     tree = cls()
     keyword = KeywordNode.parse(ctx, tokens)
@@ -359,7 +376,6 @@ class PositionalGroupNode(TreeNode):
       tree.sortable = False
 
     while tokens:
-
       # Break if we have consumed   enough positional arguments
       if pargs_are_full(spec.nargs, nconsumed):
         break
@@ -401,8 +417,10 @@ class PositionalGroupNode(TreeNode):
 
       # If it's a comment token not associated with an argument, then put it
       # directly into the parse tree at the current depth
-      if tokens[0].type in (lex.TokenType.COMMENT,
-                            lex.TokenType.BRACKET_COMMENT):
+      if tokens[0].type in (
+        lex.TokenType.COMMENT,
+        lex.TokenType.BRACKET_COMMENT,
+      ):
         if comment_belongs_up_tree(ctx, tokens, tree, breakstack):
           break
 
@@ -411,8 +429,7 @@ class PositionalGroupNode(TreeNode):
         continue
 
       # If it's a sentinel comment, then add it at the current depth
-      if tokens[0].type in (lex.TokenType.FORMAT_OFF,
-                            lex.TokenType.FORMAT_ON):
+      if tokens[0].type in (lex.TokenType.FORMAT_OFF, lex.TokenType.FORMAT_ON):
         tree.children.append(OnOffNode.consume(ctx, tokens))
         continue
 
@@ -430,8 +447,9 @@ class PositionalGroupNode(TreeNode):
     return tree
 
   @classmethod
-  def parse(cls, ctx, tokens, npargs, flags, breakstack, sortable=False,
-            tags=None):
+  def parse(
+    cls, ctx, tokens, npargs, flags, breakstack, sortable=False, tags=None
+  ):
     """
     Parse a continuous sequence of `npargs` positional arguments. If npargs is
     an integer we will consume exactly that many arguments. If it is not an
@@ -459,7 +477,8 @@ class PositionalParser:
 
   def __call__(self, ctx, tokens, breakstack):
     return PositionalGroupNode.parse(
-        ctx, tokens, self.npargs, self.flags, breakstack, self.sortable)
+      ctx, tokens, self.npargs, self.flags, breakstack, self.sortable
+    )
 
 
 class ParenGroupNode(TreeNode):
@@ -488,9 +507,8 @@ class ParenGroupNode(TreeNode):
 
     if tokens[0].type != lex.TokenType.RIGHT_PAREN:
       raise ValueError(
-          "Unexpected {} token at {}, expecting r-paren, got {}"
-          .format(tokens[0].type.name, tokens[0].get_location(),
-                  tokens[0].content))
+        f"Unexpected {tokens[0].type.name} token at {tokens[0].get_location()}, expecting r-paren, got {tokens[0].content}"
+      )
     rparen = TreeNode(NodeType.RPAREN)
     rparen.children.append(tokens.pop(0))
     tree.children.append(rparen)
@@ -503,27 +521,27 @@ class ParenGroupNode(TreeNode):
 
 
 CONDITIONAL_FLAGS = [
-    "COMMAND",
-    "DEFINED",
-    "EQUAL",
-    "EXISTS",
-    "GREATER",
-    "LESS",
-    "IS_ABSOLUTE",
-    "IS_DIRECTORY",
-    "IS_NEWER_THAN",
-    "IS_SYMLINK",
-    "MATCHES",
-    "NOT",
-    "POLICY",
-    "STRLESS",
-    "STRGREATER",
-    "STREQUAL",
-    "TARGET",
-    "TEST",
-    "VERSION_EQUAL",
-    "VERSION_GREATER",
-    "VERSION_LESS",
+  "COMMAND",
+  "DEFINED",
+  "EQUAL",
+  "EXISTS",
+  "GREATER",
+  "LESS",
+  "IS_ABSOLUTE",
+  "IS_DIRECTORY",
+  "IS_NEWER_THAN",
+  "IS_SYMLINK",
+  "MATCHES",
+  "NOT",
+  "POLICY",
+  "STRLESS",
+  "STRGREATER",
+  "STREQUAL",
+  "TARGET",
+  "TEST",
+  "VERSION_EQUAL",
+  "VERSION_GREATER",
+  "VERSION_LESS",
 ]
 
 
@@ -539,10 +557,7 @@ class ConditionalGroupNode(ArgGroupNode):
               OR (CONDITION3 AND (CONDITION4 AND CONDITION5)
               OR CONDITION6)
     """
-    kwargs = {
-        'AND': cls.parse,
-        'OR': cls.parse
-    }
+    kwargs = {'AND': cls.parse, 'OR': cls.parse}
     flags = list(CONDITIONAL_FLAGS)
     tree = cls()
 
@@ -570,8 +585,10 @@ class ConditionalGroupNode(ArgGroupNode):
         continue
 
       # If it's a comment, then add it at the current depth
-      if tokens[0].type in (lex.TokenType.COMMENT,
-                            lex.TokenType.BRACKET_COMMENT):
+      if tokens[0].type in (
+        lex.TokenType.COMMENT,
+        lex.TokenType.BRACKET_COMMENT,
+      ):
         # TODO(josh): not sure if we should check comment_belongs_up_tree
         # here
         child = CommentNode()
@@ -580,8 +597,7 @@ class ConditionalGroupNode(ArgGroupNode):
         continue
 
       # If it's a sentinel comment, then add it at the current depth
-      if tokens[0].type in (lex.TokenType.FORMAT_OFF,
-                            lex.TokenType.FORMAT_ON):
+      if tokens[0].type in (lex.TokenType.FORMAT_OFF, lex.TokenType.FORMAT_ON):
         tree.children.append(OnOffNode.consume(ctx, tokens))
         continue
 
@@ -597,7 +613,8 @@ class ConditionalGroupNode(ArgGroupNode):
       if word in kwargs:
         with ctx.pusharg(tree):
           subtree = KeywordGroupNode.parse(
-              ctx, tokens, word, kwargs[word], child_breakstack)
+            ctx, tokens, word, kwargs[word], child_breakstack
+          )
         assert len(tokens) < ntokens, "parsed an empty subtree"
         tree.children.append(subtree)
         continue
@@ -605,7 +622,8 @@ class ConditionalGroupNode(ArgGroupNode):
       # Otherwise is it is a positional argument, so add it to the tree as such
       with ctx.pusharg(tree):
         child = PositionalGroupNode.parse(
-            ctx, tokens, '+', flags, child_breakstack)
+          ctx, tokens, '+', flags, child_breakstack
+        )
       # token = tokens.pop(0)
       # if get_normalized_kwarg(token) in flags:
       #   child = TreeNode(NodeType.FLAG)

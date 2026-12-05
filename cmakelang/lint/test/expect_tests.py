@@ -34,20 +34,20 @@ def overzip(iterable_a, iterable_b):
     item_a = next(iter_a, None)
 
   while item_a is not None and item_b is not None:
-    yield(item_a, item_b)
+    yield (item_a, item_b)
     item_a = next(iter_a, None)
     while isinstance(item_a, lex.Token):
       item_a = next(iter_a, None)
     item_b = next(iter_b, None)
 
   while item_a is not None:
-    yield(item_a, None)
+    yield (item_a, None)
     item_a = next(iter_a, None)
     while isinstance(item_a, lex.Token):
       item_a = next(iter_a, None)
 
   while item_b is not None:
-    yield(None, item_b)
+    yield (None, item_b)
     item_b = next(iter_b, None)
 
 
@@ -56,7 +56,7 @@ def camel_to_snake_callback(match):
   Substituion callback for camel_to_snake
   """
   chars = match.group(0)
-  return "{}_{}".format(chars[0], chars[1])
+  return f"{chars[0]}_{chars[1]}"
 
 
 def camel_to_snake(camelstr):
@@ -96,8 +96,7 @@ class TestBase(unittest.TestCase):
     __main__.process_file(self.config, local_ctx, test_body)
     for actual, expected in overzip(local_ctx.get_lint(), expect_list):
       if expected is None:
-        raise AssertionError(
-            "More lint than expected, starting with {}".format(actual))
+        raise AssertionError(f"More lint than expected, starting with {actual}")
 
       if "@" in expected:
         expect_id, expect_locstr = expected.split("@")
@@ -109,14 +108,13 @@ class TestBase(unittest.TestCase):
       if actual is None:
         if expect_loc:
           raise AssertionError(
-              "Missing expected lint {} at {}".format(expect_id, expect_loc))
+            f"Missing expected lint {expect_id} at {expect_loc}"
+          )
 
-        raise AssertionError(
-            "Missing expected lint {}".format(expect_id))
+        raise AssertionError(f"Missing expected lint {expect_id}")
 
       if expect_id != actual.spec.idstr:
-        raise AssertionError(
-            "Expected lint {} but got lint {}".format(expect_id, actual))
+        raise AssertionError(f"Expected lint {expect_id} but got lint {actual}")
 
       actual_loc = actual.location
       if actual_loc is None:
@@ -124,14 +122,13 @@ class TestBase(unittest.TestCase):
       for expect_val, actual_val in zip(expect_loc, actual_loc):
         if expect_val != actual_val:
           raise AssertionError(
-              "Expected lint {}@{} but got it at {}".format(
-                  expect_id, ":".join(str(x) for x in expect_loc),
-                  actual_loc))
+            "Expected lint {}@{} but got it at {}".format(
+              expect_id, ":".join(str(x) for x in expect_loc), actual_loc
+            )
+          )
 
 
-EXCLUSIONS = [
-    "expect_lint.cmake"
-]
+EXCLUSIONS = ["expect_lint.cmake"]
 
 
 def iter_testfiles():
@@ -145,7 +142,7 @@ def iter_testfiles():
 
 
 def iter_tests_from_file(filepath):
-  with open(filepath, "r", newline='') as infile:
+  with open(filepath, newline='') as infile:
     # Split lines but if the final newline is missing then preserve that fact
     items = re.split("(\n)", infile.read())
     lines = []
@@ -164,18 +161,16 @@ def iter_tests_from_file(filepath):
     if line.startswith("# test: "):
       if line_buffer:
         if test_name is None:
-          raise ValueError(
-              "Malformed sidecar {}:{}".format(filepath, lineno))
+          raise ValueError(f"Malformed sidecar {filepath}:{lineno}")
         yield (test_name, "".join(line_buffer), expect_str)
-      test_name = line[len("# test: "):].rstrip()
+      test_name = line[len("# test: ") :].rstrip()
       line_buffer = []
       expect_str = None
     elif line.startswith("# expect:"):
-      expect_str = line[len("# expect:"):].strip()
+      expect_str = line[len("# expect:") :].strip()
     elif line.endswith("# end-test"):
       if test_name is None:
-        raise ValueError(
-            "Malformed sidecar {}:{}".format(filepath, lineno))
+        raise ValueError(f"Malformed sidecar {filepath}:{lineno}")
       yield (test_name, "".join(line_buffer), expect_str)
       test_name = None
       line_buffer = []
@@ -190,6 +185,7 @@ def iter_tests_from_file(filepath):
 def make_test_fun(test_name, test_body, expect_list):
   def test_fun(self):
     self.execute_test(test_name, test_body, expect_list)
+
   test_fun.__name__ = test_name
   test_fun.__doc__ = " ".join(test_name.split("_")[1:])
   return test_fun

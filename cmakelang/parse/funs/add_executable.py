@@ -2,17 +2,20 @@ import logging
 
 from cmakelang import lex
 from cmakelang.parse.argument_nodes import (
-    ArgGroupNode, PositionalGroupNode, StandardArgTree)
+  ArgGroupNode,
+  PositionalGroupNode,
+  StandardArgTree,
+)
 from cmakelang.parse.common import NodeType, TreeNode
 from cmakelang.parse.simple_nodes import CommentNode
 
 from cmakelang.parse.util import (
-    WHITESPACE_TOKENS,
-    get_tag,
-    get_normalized_kwarg,
-    iter_semantic_tokens,
-    only_comments_and_whitespace_remain,
-    PositionalSpec
+  WHITESPACE_TOKENS,
+  get_tag,
+  get_normalized_kwarg,
+  iter_semantic_tokens,
+  only_comments_and_whitespace_remain,
+  PositionalSpec,
 )
 
 logger = logging.getLogger(__name__)
@@ -27,10 +30,13 @@ def parse_add_executable_imported(ctx, tokens, breakstack):
   :see: https://cmake.org/cmake/help/latest/command/add_executable.html
   """
   return StandardArgTree.parse(
-      ctx, tokens, npargs='+',
-      kwargs={},
-      flags=["IMPORTED", "GLOBAL"],
-      breakstack=breakstack)
+    ctx,
+    tokens,
+    npargs='+',
+    kwargs={},
+    flags=["IMPORTED", "GLOBAL"],
+    breakstack=breakstack,
+  )
 
 
 def parse_add_executable_alias(ctx, tokens, breakstack):
@@ -41,10 +47,8 @@ def parse_add_executable_alias(ctx, tokens, breakstack):
     :see: https://cmake.org/cmake/help/latest/command/add_executable.html
   """
   return StandardArgTree.parse(
-      ctx, tokens, npargs=3,
-      kwargs={},
-      flags=["ALIAS"],
-      breakstack=breakstack)
+    ctx, tokens, npargs=3, kwargs={}, flags=["ALIAS"], breakstack=breakstack
+  )
 
 
 def parse_add_executable_standard(ctx, tokens, breakstack, sortable):
@@ -92,8 +96,7 @@ def parse_add_executable_standard(ctx, tokens, breakstack, sortable):
 
     # If it's a comment token not associated with an argument, then put it
     # directly into the parse tree at the current depth
-    if tokens[0].type in (lex.TokenType.COMMENT,
-                          lex.TokenType.BRACKET_COMMENT):
+    if tokens[0].type in (lex.TokenType.COMMENT, lex.TokenType.BRACKET_COMMENT):
       if state_ > parsing_name:
         if get_tag(tokens[0]) in ("unsort", "unsortable"):
           sortable = False
@@ -117,7 +120,10 @@ def parse_add_executable_standard(ctx, tokens, breakstack, sortable):
       state_ += 1
     elif state_ is parsing_flags:
       if get_normalized_kwarg(tokens[0]) in (
-          "WIN32", "MACOSX_BUNDLE", "EXCLUDE_FROM_ALL"):
+        "WIN32",
+        "MACOSX_BUNDLE",
+        "EXCLUDE_FROM_ALL",
+      ):
         token = tokens.pop(0)
         child = TreeNode(NodeType.FLAG)
         child.children.append(token)
@@ -163,15 +169,17 @@ def parse_add_executable(ctx, tokens, breakstack):
 
   if second_token is None:
     # All add_library() commands should have at least two arguments
-    logger.warning("Invalid add_executable() command at %s",
-                   tokens[0].get_location())
-    return StandardArgTree.parse(ctx, tokens, npargs='*', kwargs={}, flags=[],
-                                 breakstack=breakstack)
+    logger.warning(
+      "Invalid add_executable() command at %s", tokens[0].get_location()
+    )
+    return StandardArgTree.parse(
+      ctx, tokens, npargs='*', kwargs={}, flags=[], breakstack=breakstack
+    )
 
   descriminator = second_token.spelling.upper()
   parsemap = {
-      "ALIAS": parse_add_executable_alias,
-      "IMPORTED": parse_add_executable_imported
+    "ALIAS": parse_add_executable_alias,
+    "IMPORTED": parse_add_executable_imported,
   }
   if descriminator in parsemap:
     return parsemap[descriminator](ctx, tokens, breakstack)

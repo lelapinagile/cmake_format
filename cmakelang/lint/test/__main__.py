@@ -1,4 +1,3 @@
-
 import sys
 import unittest
 
@@ -9,8 +8,8 @@ from cmakelang.lint.test.execution_tests import TestFormatFiles
 
 if __name__ == "__main__":
   classnames = [
-      "ConfigTestCase",
-      "TestFormatFiles",
+    "ConfigTestCase",
+    "TestFormatFiles",
   ]
 
   classobj = None

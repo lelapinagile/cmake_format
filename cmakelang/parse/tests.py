@@ -25,20 +25,20 @@ def overzip(iterable_a, iterable_b):
     item_a = next(iter_a, None)
 
   while item_a is not None and item_b is not None:
-    yield(item_a, item_b)
+    yield (item_a, item_b)
     item_a = next(iter_a, None)
     while isinstance(item_a, lex.Token):
       item_a = next(iter_a, None)
     item_b = next(iter_b, None)
 
   while item_a is not None:
-    yield(item_a, None)
+    yield (item_a, None)
     item_a = next(iter_a, None)
     while isinstance(item_a, lex.Token):
       item_a = next(iter_a, None)
 
   while item_b is not None:
-    yield(None, item_b)
+    yield (None, item_b)
     item_b = next(iter_b, None)
 
 
@@ -57,18 +57,19 @@ def assert_tree_type(test, nodes, tups, tree=None, history=None):
   for node, tup in overzip(nodes, tups):
     if isinstance(node, lex.Token):
       continue
-    message = ("For node {} at\n {} within \n{}. "
-               "If this is infact correct, copy-paste this:\n\n{}"
-               .format(node, tree_string([node]),
-                       tree_string(tree, history),
-                       test_string(tree)))
+    message = (
+      f"For node {node} at\n {tree_string([node])} within \n{tree_string(tree, history)}. "
+      f"If this is infact correct, copy-paste this:\n\n{test_string(tree)}"
+    )
     test.assertIsNotNone(node, msg="Missing node " + message)
     test.assertIsNotNone(tup, msg="Extra node " + message)
     expect_type, expect_children = tup
-    test.assertEqual(node.node_type, expect_type,
-                     msg="Expected type={} ".format(expect_type) + message)
-    assert_tree_type(test, node.children, expect_children, tree,
-                     history + [node])
+    test.assertEqual(
+      node.node_type, expect_type, msg=f"Expected type={expect_type} " + message
+    )
+    assert_tree_type(
+      test, node.children, expect_children, tree, history + [node]
+    )
 
 
 class TestCanonicalParse(unittest.TestCase):
@@ -85,16 +86,14 @@ class TestCanonicalParse(unittest.TestCase):
 
   def setUp(self):
     self.config.parse.fn_spec.add(
-        'foo',
-        flags=['BAR', 'BAZ'],
-        kwargs={
-            "HEADERS": '*',
-            "SOURCES": '*',
-            "DEPENDS": '*'
-        })
+      'foo',
+      flags=['BAR', 'BAZ'],
+      kwargs={"HEADERS": '*', "SOURCES": '*', "DEPENDS": '*'},
+    )
 
     self.parse_ctx.parse_db.update(
-        parse.funs.get_funtree(self.config.parse.fn_spec))
+      parse.funs.get_funtree(self.config.parse.fn_spec)
+    )
 
   def do_type_test(self, input_str, expect_tree):
     """
@@ -107,7 +106,8 @@ class TestCanonicalParse(unittest.TestCase):
     assert_tree_type(self, [fst_root], expect_tree)
 
   def test_collapse_additional_newlines(self):
-    self.do_type_test("""\
+    self.do_type_test(
+      """\
       # The following multiple newlines should be collapsed into a single newline
 
 
@@ -115,205 +115,357 @@ class TestCanonicalParse(unittest.TestCase):
 
       cmake_minimum_required(VERSION 2.8.11)
       project(cmakelang_test)
-      """, [
-          (NodeType.BODY, [
-              (NodeType.WHITESPACE, []),
-              (NodeType.COMMENT, []),
-              (NodeType.WHITESPACE, []),
-              (NodeType.STATEMENT, [
-                  (NodeType.FUNNAME, []),
-                  (NodeType.LPAREN, []),
-                  (NodeType.ARGGROUP, [
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                  ]),
-                  (NodeType.RPAREN, []),
-              ]),
-              (NodeType.WHITESPACE, []),
-              (NodeType.STATEMENT, [
-                  (NodeType.FUNNAME, []),
-                  (NodeType.LPAREN, []),
-                  (NodeType.ARGGROUP, [
-                      (NodeType.PARGGROUP, [
-                          (NodeType.ARGUMENT, []),
-                      ]),
-                  ]),
-                  (NodeType.RPAREN, []),
-              ]),
-              (NodeType.WHITESPACE, []),
-          ]),
-      ])
+      """,
+      [
+        (
+          NodeType.BODY,
+          [
+            (NodeType.WHITESPACE, []),
+            (NodeType.COMMENT, []),
+            (NodeType.WHITESPACE, []),
+            (
+              NodeType.STATEMENT,
+              [
+                (NodeType.FUNNAME, []),
+                (NodeType.LPAREN, []),
+                (
+                  NodeType.ARGGROUP,
+                  [
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                (NodeType.RPAREN, []),
+              ],
+            ),
+            (NodeType.WHITESPACE, []),
+            (
+              NodeType.STATEMENT,
+              [
+                (NodeType.FUNNAME, []),
+                (NodeType.LPAREN, []),
+                (
+                  NodeType.ARGGROUP,
+                  [
+                    (
+                      NodeType.PARGGROUP,
+                      [
+                        (NodeType.ARGUMENT, []),
+                      ],
+                    ),
+                  ],
+                ),
+                (NodeType.RPAREN, []),
+              ],
+            ),
+            (NodeType.WHITESPACE, []),
+          ],
+        ),
+      ],
+    )
 
   def test_multiline_comment(self):
-    self.do_type_test("""\
+    self.do_type_test(
+      """\
       # This multiline-comment should be reflowed
       # into a single comment
       # on one line
-      """, [
-          (NodeType.BODY, [
-              (NodeType.WHITESPACE, []),
-              (NodeType.COMMENT, []),
-              (NodeType.WHITESPACE, []),
-          ])
-      ])
+      """,
+      [
+        (
+          NodeType.BODY,
+          [
+            (NodeType.WHITESPACE, []),
+            (NodeType.COMMENT, []),
+            (NodeType.WHITESPACE, []),
+          ],
+        )
+      ],
+    )
 
   def test_nested_kwargs(self):
-    self.do_type_test("""\
+    self.do_type_test(
+      """\
       add_custom_target(name ALL VERBATIM
         COMMAND echo hello world
         COMMENT "this is some text")
-      """, [
-          (NodeType.BODY, [
-              (NodeType.WHITESPACE, []),
-              (NodeType.STATEMENT, [
-                  (NodeType.FUNNAME, []),
-                  (NodeType.LPAREN, []),
-                  (NodeType.ARGGROUP, [
-                      (NodeType.PARGGROUP, [
-                          (NodeType.ARGUMENT, []),
-                          (NodeType.FLAG, []),
-                      ]),
-                      (NodeType.PARGGROUP, [
-                          (NodeType.FLAG, []),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.PARGGROUP, [
-                              (NodeType.ARGUMENT, []),
-                          ]),
-                      ]),
-                  ]),
-                  (NodeType.RPAREN, []),
-              ]),
-              (NodeType.WHITESPACE, []),
-          ]),
-      ])
+      """,
+      [
+        (
+          NodeType.BODY,
+          [
+            (NodeType.WHITESPACE, []),
+            (
+              NodeType.STATEMENT,
+              [
+                (NodeType.FUNNAME, []),
+                (NodeType.LPAREN, []),
+                (
+                  NodeType.ARGGROUP,
+                  [
+                    (
+                      NodeType.PARGGROUP,
+                      [
+                        (NodeType.ARGUMENT, []),
+                        (NodeType.FLAG, []),
+                      ],
+                    ),
+                    (
+                      NodeType.PARGGROUP,
+                      [
+                        (NodeType.FLAG, []),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.PARGGROUP,
+                          [
+                            (NodeType.ARGUMENT, []),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                (NodeType.RPAREN, []),
+              ],
+            ),
+            (NodeType.WHITESPACE, []),
+          ],
+        ),
+      ],
+    )
 
   def test_custom_command(self):
-    self.do_type_test("""\
+    self.do_type_test(
+      """\
       # This very long command should be broken up along keyword arguments
       foo(nonkwarg_a nonkwarg_b HEADERS a.h b.h c.h d.h e.h f.h SOURCES a.cc b.cc d.cc DEPENDS foo bar baz)
-      """, [
-          (NodeType.BODY, [
-              (NodeType.WHITESPACE, []),
-              (NodeType.COMMENT, []),
-              (NodeType.WHITESPACE, []),
-              (NodeType.STATEMENT, [
-                  (NodeType.FUNNAME, []),
-                  (NodeType.LPAREN, []),
-                  (NodeType.ARGGROUP, [
-                      (NodeType.PARGGROUP, [
-                          (NodeType.ARGUMENT, []),
-                          (NodeType.ARGUMENT, []),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                      (NodeType.PARGGROUP, [
-                          (NodeType.FLAG, []),
-                          (NodeType.FLAG, []),
-                      ]),
-                  ]),
-                  (NodeType.RPAREN, []),
-              ]),
-              (NodeType.WHITESPACE, []),
-          ]),
-      ])
+      """,
+      [
+        (
+          NodeType.BODY,
+          [
+            (NodeType.WHITESPACE, []),
+            (NodeType.COMMENT, []),
+            (NodeType.WHITESPACE, []),
+            (
+              NodeType.STATEMENT,
+              [
+                (NodeType.FUNNAME, []),
+                (NodeType.LPAREN, []),
+                (
+                  NodeType.ARGGROUP,
+                  [
+                    (
+                      NodeType.PARGGROUP,
+                      [
+                        (NodeType.ARGUMENT, []),
+                        (NodeType.ARGUMENT, []),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    (
+                      NodeType.PARGGROUP,
+                      [
+                        (NodeType.FLAG, []),
+                        (NodeType.FLAG, []),
+                      ],
+                    ),
+                  ],
+                ),
+                (NodeType.RPAREN, []),
+              ],
+            ),
+            (NodeType.WHITESPACE, []),
+          ],
+        ),
+      ],
+    )
 
   def test_shellcommand_parse(self):
-    self.do_type_test("""\
+    self.do_type_test(
+      """\
       add_test(NAME foo-test
                COMMAND cmdname -Bm -h --hello foo bar --world baz buck
                WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-      """, [
-          (NodeType.BODY, [
-              (NodeType.WHITESPACE, []),
-              (NodeType.STATEMENT, [
-                  (NodeType.FUNNAME, []),
-                  (NodeType.LPAREN, []),
-                  (NodeType.ARGGROUP, [
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                      (NodeType.KWARGGROUP, [
-                          (NodeType.KEYWORD, []),
-                          (NodeType.ARGGROUP, [
-                              (NodeType.PARGGROUP, [
-                                  (NodeType.ARGUMENT, []),
-                              ]),
-                          ]),
-                      ]),
-                  ]),
-                  (NodeType.RPAREN, []),
-              ]),
-              (NodeType.WHITESPACE, []),
-          ]),
-      ])
+      """,
+      [
+        (
+          NodeType.BODY,
+          [
+            (NodeType.WHITESPACE, []),
+            (
+              NodeType.STATEMENT,
+              [
+                (NodeType.FUNNAME, []),
+                (NodeType.LPAREN, []),
+                (
+                  NodeType.ARGGROUP,
+                  [
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    (
+                      NodeType.KWARGGROUP,
+                      [
+                        (NodeType.KEYWORD, []),
+                        (
+                          NodeType.ARGGROUP,
+                          [
+                            (
+                              NodeType.PARGGROUP,
+                              [
+                                (NodeType.ARGUMENT, []),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                (NodeType.RPAREN, []),
+              ],
+            ),
+            (NodeType.WHITESPACE, []),
+          ],
+        ),
+      ],
+    )
 
 
 if __name__ == '__main__':

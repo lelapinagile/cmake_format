@@ -1,17 +1,24 @@
-
 import logging
 
 from cmakelang import lex
 from cmakelang.parse.util import (
-    WHITESPACE_TOKENS, pargs_are_full, should_break, get_normalized_kwarg
+  WHITESPACE_TOKENS,
+  pargs_are_full,
+  should_break,
+  get_normalized_kwarg,
 )
 from cmakelang.parse.common import (
-    NodeType, TreeNode,
+  NodeType,
+  TreeNode,
 )
 from cmakelang.parse.simple_nodes import CommentNode, OnOffNode
 from cmakelang.parse.argument_nodes import (
-    ArgGroupNode, PositionalGroupNode, PositionalParser, PositionalSpec,
-    StandardArgTree)
+  ArgGroupNode,
+  PositionalGroupNode,
+  PositionalParser,
+  PositionalSpec,
+  StandardArgTree,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -62,16 +69,14 @@ class TupleGroupNode(ArgGroupNode):
 
       # If it's a comment token not associated with an argument, then put it
       # directly into the parse tree at the current depth
-      if token.type in (lex.TokenType.COMMENT,
-                        lex.TokenType.BRACKET_COMMENT):
+      if token.type in (lex.TokenType.COMMENT, lex.TokenType.BRACKET_COMMENT):
         child = CommentNode()
         tree.children.append(child)
         child.children.append(token)
         continue
 
       # If it's a sentinel comment, then add it at the current depth
-      if tokens[0].type in (lex.TokenType.FORMAT_OFF,
-                            lex.TokenType.FORMAT_ON):
+      if tokens[0].type in (lex.TokenType.FORMAT_OFF, lex.TokenType.FORMAT_ON):
         tree.children.append(OnOffNode.consume(ctx, tokens))
         continue
 
@@ -112,13 +117,14 @@ class TupleParser:
 
   def __call__(self, ctx, tokens, breakstack):
     return TupleGroupNode.parse(
-        ctx, tokens, self.npargs, self.ntup, self.flags, breakstack)
+      ctx, tokens, self.npargs, self.ntup, self.flags, breakstack
+    )
 
 
 class ShellCommandNode(StandardArgTree):
   """Shell commands are children of a `COMMAND` keyword argument and are
-     common enough to warrant their own node. We also will likely want some
-     special formatting rules for these nodes.
+  common enough to warrant their own node. We also will likely want some
+  special formatting rules for these nodes.
   """
 
   @classmethod
@@ -131,8 +137,7 @@ class ShellCommandNode(StandardArgTree):
     The parser acts very similar to a standard parser where `--xxx` is treated
     as a keyword argument and `-x` is treated as a flag.
     """
-    tree = super().parse(
-        ctx, tokens, '+', {}, [], breakstack)
+    tree = super().parse(ctx, tokens, '+', {}, [], breakstack)
     for pgroup in tree.parg_groups:
       pgroup.tags.append("cmdline")
     return tree
@@ -140,7 +145,7 @@ class ShellCommandNode(StandardArgTree):
 
 class PatternNode(StandardArgTree):
   """Patterns are children of a `PATTERN` keyword argument and are common
-     enough to warrent their own node."""
+  enough to warrent their own node."""
 
   @classmethod
   def parse(cls, ctx, tokens, breakstack):
@@ -151,11 +156,14 @@ class PatternNode(StandardArgTree):
       [EXCLUDE] [PERMISSIONS <permissions>...]
     """
     return super().parse(
-        ctx, tokens,
-        npargs='+',
-        kwargs={"PERMISSIONS": PositionalParser('+'), },
-        flags=["EXCLUDE"],
-        breakstack=breakstack
+      ctx,
+      tokens,
+      npargs='+',
+      kwargs={
+        "PERMISSIONS": PositionalParser('+'),
+      },
+      flags=["EXCLUDE"],
+      breakstack=breakstack,
     )
 
 

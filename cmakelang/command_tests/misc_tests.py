@@ -12,6 +12,7 @@ class TestMiscFormatting(TestBase):
   """
   Ensure that various inputs format the way we want them to
   """
+
   kExpectNumSidecarTests = 86
 
   def test_config_hashruler_minlength(self):
@@ -23,46 +24,56 @@ class TestMiscFormatting(TestBase):
 
       # NOTE(josh): these tests use short rulers that wont be picked up by
       # the default pattern
-      self.config.markup.ruler_pattern = (r'#{%d}#*' % (min_width - 1))
+      self.config.markup.ruler_pattern = rf'#{{{min_width - 1}}}#*'
 
       just_shy = '#' * (min_width - 1)
       just_right = '#' * min_width
       longer = '#' * (min_width + 2)
       full_line = '#' * (self.config.format.line_width - 2)
 
-      assert_format(self, """
+      assert_format(
+        self,
+        f"""
 # A comment: min_width={min_width}, just_shy
 {just_shy}
-""".format(min_width=min_width, just_shy=just_shy),
-          """\
+""",
+        f"""\
 # A comment: min_width={min_width}, just_shy
 #
-""".format(min_width=min_width))
+""",
+      )
 
-      assert_format(self, """
+      assert_format(
+        self,
+        f"""
 # A comment: min_width={min_width}, just_right
 {just_right}
-""".format(min_width=min_width, just_right=just_right),
-          """\
+""",
+        f"""\
 # A comment: min_width={min_width}, just_right
 # {full_line}
-""".format(min_width=min_width, full_line=full_line))
+""",
+      )
 
-      assert_format(self, """
+      assert_format(
+        self,
+        f"""
 # A comment: min_width={min_width}, longer
 {longer}
-""".format(min_width=min_width, longer=longer),
-          """\
+""",
+        f"""\
 # A comment: min_width={min_width}, longer
 # {full_line}
-""".format(min_width=min_width, full_line=full_line))
+""",
+      )
 
   def test_windows_line_endings_input(self):
     self.source_str = (
-        "#[[*********************************************\r\n"
-        "* Information line 1\r\n"
-        "* Information line 2\r\n"
-        "************************************************]]\r\n")
+      "#[[*********************************************\r\n"
+      "* Information line 1\r\n"
+      "* Information line 2\r\n"
+      "************************************************]]\r\n"
+    )
 
     self.expect_format = """\
 #[[*********************************************
@@ -83,10 +94,11 @@ class TestMiscFormatting(TestBase):
 ************************************************]]"""
 
     self.expect_format = (
-        "#[[*********************************************\r\n"
-        "* Information line 1\r\n"
-        "* Information line 2\r\n"
-        "************************************************]]\r\n")
+      "#[[*********************************************\r\n"
+      "* Information line 1\r\n"
+      "* Information line 2\r\n"
+      "************************************************]]\r\n"
+    )
 
   def test_auto_line_endings(self):
     config_dict = self.config.as_dict()
@@ -94,16 +106,18 @@ class TestMiscFormatting(TestBase):
     self.config = configuration.Configuration(**config_dict)
 
     self.source_str = (
-        "#[[*********************************************\r\n"
-        "* Information line 1\r\n"
-        "* Information line 2\r\n"
-        "************************************************]]\r\n")
+      "#[[*********************************************\r\n"
+      "* Information line 1\r\n"
+      "* Information line 2\r\n"
+      "************************************************]]\r\n"
+    )
 
     self.expect_format = (
-        "#[[*********************************************\r\n"
-        "* Information line 1\r\n"
-        "* Information line 2\r\n"
-        "************************************************]]\r\n")
+      "#[[*********************************************\r\n"
+      "* Information line 1\r\n"
+      "* Information line 2\r\n"
+      "************************************************]]\r\n"
+    )
 
   def test_byte_order_mark(self):
     self.source_str = """\
@@ -128,13 +142,15 @@ project(cmakelang_test)
   def test_example_file(self):
     thisdir = os.path.dirname(__file__)
     infile_path = os.path.join(
-        thisdir, '..', 'format/testdata', 'test_in.cmake')
+      thisdir, '..', 'format/testdata', 'test_in.cmake'
+    )
     outfile_path = os.path.join(
-        thisdir, '..', 'format/testdata', 'test_out.cmake')
+      thisdir, '..', 'format/testdata', 'test_out.cmake'
+    )
 
-    with open(infile_path, 'r', encoding='utf8') as infile:
+    with open(infile_path, encoding='utf8') as infile:
       infile_text = infile.read()
-    with open(outfile_path, 'r', encoding='utf8') as outfile:
+    with open(outfile_path, encoding='utf8') as outfile:
       outfile_text = outfile.read()
 
     self.source_str = infile_text
