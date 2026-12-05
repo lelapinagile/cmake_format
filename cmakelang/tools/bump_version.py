@@ -126,10 +126,10 @@ def main():
   process_installation_rst(
       os.path.join(rootdir, "cmakelang/doc/installation.rst"), new_version)
   process_json(
-      os.path.join(rootdir, "cmakelang/vscode_extension/package.json"),
+      os.path.join(rootdir, "vscode_extension/package.json"),
       new_version)
   process_json(
-      os.path.join(rootdir, "cmakelang/vscode_extension/package-lock.json"),
+      os.path.join(rootdir, "vscode_extension/package-lock.json"),
       new_version)
   return 0
 

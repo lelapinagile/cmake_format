@@ -30,9 +30,8 @@ add_custom_command(
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
   DEPENDS ${_copyfiles} package.json package-lock.json)
 
-set(_baseImagesUrl "https://raw.githubusercontent.com/cheshirekow")
-set(_baseImagesUrl "${_baseImagesUrl}/cmakelang/master/cmakelang")
-set(_baseImagesUrl "${_baseImagesUrl}/vscode_extension")
+set(_baseImagesUrl "https://raw.githubusercontent.com/lelapinagile")
+set(_baseImagesUrl "${_baseImagesUrl}/cmake_format/master/vscode_extension")
 
 add_custom_command(
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/cmake-format-${_extension_version}.vsix
