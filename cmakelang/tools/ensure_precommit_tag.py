@@ -3,10 +3,8 @@ Ensure that the precommit repository is up-to-date with the released versions
 of cmakelang.
 """
 
-from __future__ import absolute_import, unicode_literals
 
 import argparse
-import io
 import logging
 import os
 import re
@@ -118,7 +116,7 @@ def inner_main(workdir, versionstr, deploykey_path, dry_run, keep):
 
   filepath = os.path.join(workdir, "setup.py")
   content = SETUP_PY.format(versionstr)
-  with io.open(filepath, "w", encoding="utf-8") as outfile:
+  with open(filepath, "w", encoding="utf-8") as outfile:
     outfile.write(content)
 
   subprocess.check_call(["git", "add", "setup.py"], cwd=workdir)

@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=W0613
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 
@@ -21,7 +18,7 @@ class WhitespaceNode(TreeNode):
   """Stores a sequence of whitespace tokens at body scope."""
 
   def __init__(self):
-    super(WhitespaceNode, self).__init__(NodeType.WHITESPACE)
+    super().__init__(NodeType.WHITESPACE)
 
   @classmethod
   def consume(cls, ctx, tokens):
@@ -40,12 +37,12 @@ class CommentNode(TreeNode):
      one newline. These comment tokens together form one semantic comment."""
 
   def __init__(self):
-    super(CommentNode, self).__init__(NodeType.COMMENT)
+    super().__init__(NodeType.COMMENT)
     self.is_explicit_trailing = False
     self.is_implicit_trailing = False
 
   def __repr__(self):
-    base = super(CommentNode, self).__repr__()
+    base = super().__repr__()
     if self.is_explicit_trailing:
       return base + "(explicit trailing)"
     if self.is_implicit_trailing:
@@ -187,7 +184,7 @@ class OnOffNode(TreeNode):
   """
 
   def __init__(self):
-    super(OnOffNode, self).__init__(NodeType.ONOFFSWITCH)
+    super().__init__(NodeType.ONOFFSWITCH)
 
   @classmethod
   def consume(cls, ctx, tokens):

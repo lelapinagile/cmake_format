@@ -1,13 +1,10 @@
-# -*- coding: utf-8 -*-
 """
 Analyze the naming conventions by recording all variable assignments and
 classifying them according to context.
 """
 
-from __future__ import unicode_literals
 
 import argparse
-import io
 import logging
 import os
 import re
@@ -27,7 +24,7 @@ from cmakelang.lint.basic_checker import (
 logger = logging.getLogger(__name__)
 
 
-class NameCollector(object):
+class NameCollector:
   def __init__(self):
     self.varnames = []
 
@@ -99,10 +96,10 @@ def inner_main():
         "You cannot mix stdin as an input with other input files"
 
   if args.outfile_path == '-':
-    outfile = io.open(os.dup(sys.stdout.fileno()),
+    outfile = open(os.dup(sys.stdout.fileno()),
                       mode='w', encoding="utf-8", newline='')
   else:
-    outfile = io.open(args.outfile_path, 'w', encoding="utf-8", newline='')
+    outfile = open(args.outfile_path, 'w', encoding="utf-8", newline='')
 
   returncode = 0
 
@@ -115,7 +112,7 @@ def inner_main():
       infile_path = os.dup(sys.stdin.fileno())
 
     try:
-      infile = io.open(
+      infile = open(
           infile_path, mode='r', encoding=cfg.encode.input_encoding, newline='')
     except (IOError, OSError):
       logger.error("Failed to open %s for read", infile_path)

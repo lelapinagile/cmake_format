@@ -1,15 +1,10 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=R1708
-from __future__ import unicode_literals
 
 import contextlib
 import difflib
-import functools
 import inspect
-import io
 import os
 import re
-import sys
 import unittest
 
 
@@ -218,8 +213,6 @@ def assert_format(test, input_str, output_str=None, strip_len=0):
   input_str = strip_indent(input_str, strip_len)
   output_str = strip_indent(output_str, strip_len)
 
-  if sys.version_info[0] < 3:
-    assert isinstance(input_str, unicode)
 
   actual_str, _reflow_valid = __main__.process_file(test.config, input_str)
   delta_lines = list(difflib.unified_diff(output_str.split('\n'),
@@ -235,8 +228,6 @@ def assert_format(test, input_str, output_str=None, strip_len=0):
                        actual_str,
                        output_str,
                        delta))
-    if sys.version_info[0] < 3:
-      message = message.encode('utf-8')
     raise AssertionError(message)
 
 
@@ -275,7 +266,7 @@ def exec_sidecar(test, body, meta, input_str):
     assert_format(test, input_str, body)
 
 
-class WrapTestWithRunFun(object):
+class WrapTestWithRunFun:
   """
   Given a instance of a bound test-method from a TestCase, wrap that with
   a callable that first calls the method, and then calls `
@@ -324,10 +315,6 @@ class SidecarMeta(type):
 def make_test_fun(test_name, test_body, test_meta, input_str):
   def test_fun(self):
     return exec_sidecar(self, test_body, test_meta, input_str)
-  if sys.version_info < (3, 0, 0):
-    # In python 2.7 test_name is a unicode object. We need to convert it to
-    # a string.
-    test_name = test_name.encode("utf-8")
   test_fun.__name__ = test_name
   test_fun.__doc__ = " ".join(test_name.split("_")[1:])
   return test_fun
@@ -368,7 +355,7 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
     cmake_sidecar = find_sidecar(filepath, cls)
     if not cmake_sidecar or not os.path.exists(cmake_sidecar):
       return
-    with io.open(cmake_sidecar, "r", encoding="utf-8") as infile:
+    with open(cmake_sidecar, "r", encoding="utf-8") as infile:
       lines = infile.read().split("\n")
 
     test_name = None
@@ -410,7 +397,7 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
     self.assertEqual(self.kExpectNumSidecarTests, self.kNumSidecarTests)
 
   def __init__(self, *args, **kwargs):
-    super(TestBase, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.config = configuration.Configuration()
     parse_db = parse.funs.get_parse_db()
     self.parse_ctx = parse.ParseContext(parse_db)
@@ -448,10 +435,7 @@ class TestBase(unittest.TestCase, metaclass=SidecarMeta):
   @contextlib.contextmanager
   def subTest(self, msg=None, **params):
     # pylint: disable=no-member
-    if sys.version_info < (3, 4, 0):
-      yield None
-    else:
-      yield super(TestBase, self).subTest(msg=msg, **params)
+    yield super().subTest(msg=msg, **params)
 
   def assertExpectations(self):
     # Empty source_str is shorthand for "assertInvariant"

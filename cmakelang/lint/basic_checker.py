@@ -185,7 +185,7 @@ def mock_varrefs(tokenstr, repl=None):
   return tokenstr
 
 
-class LintChecker(object):
+class LintChecker:
   def __init__(self, cfg, local_ctx):
     self.cfg = cfg
     self.local_ctx = local_ctx

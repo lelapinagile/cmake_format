@@ -4,7 +4,6 @@ Bump cmake version number
 
 import argparse
 import collections
-import io
 import logging
 import json
 import os
@@ -48,7 +47,7 @@ def get_current_version(filepath):
   Return the current version as a list of integers.
   """
   pattern = re.compile(INIT_VERSION_PATTERN)
-  with io.open(filepath, "r", encoding="utf-8") as infile:
+  with open(filepath, "r", encoding="utf-8") as infile:
     for line in infile:
       match = pattern.match(line.strip())
       if match:
@@ -64,8 +63,8 @@ def process_init(filepath, version):
   """
   pattern = re.compile(INIT_VERSION_PATTERN)
   outpath = filepath + ".tmp"
-  with io.open(filepath, "r", encoding="utf-8") as infile:
-    with io.open(outpath, "w", encoding="utf-8") as outfile:
+  with open(filepath, "r", encoding="utf-8") as infile:
+    with open(outpath, "w", encoding="utf-8") as outfile:
       for line in infile:
         match = pattern.match(line.strip())
         if match:
@@ -83,8 +82,8 @@ def process_installation_rst(filepath, version):
   repl = "v{0}.{1}.{2}".format(*version[:3])
   outpath = filepath + ".tmp"
 
-  with io.open(filepath, "r", encoding="utf-8") as infile:
-    with io.open(outpath, "w", encoding="utf-8") as outfile:
+  with open(filepath, "r", encoding="utf-8") as infile:
+    with open(outpath, "w", encoding="utf-8") as outfile:
       for line in infile:
         line = pattern.sub(repl, line)
         outfile.write(line)
@@ -95,10 +94,10 @@ def process_json(filepath, version):
   """
   Process the vscode extension package.json and package-lock.json files
   """
-  with io.open(filepath, "r", encoding="utf-8") as infile:
+  with open(filepath, "r", encoding="utf-8") as infile:
     data = json.load(infile, object_pairs_hook=collections.OrderedDict)
   data["version"] = format_semver(version)
-  with io.open(filepath, "w", encoding="utf-8") as outfile:
+  with open(filepath, "w", encoding="utf-8") as outfile:
     json.dump(data, outfile, indent=4)
     outfile.write("\n")
 

@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=too-many-lines
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import io
 import sys
@@ -27,12 +24,7 @@ def dump_tree(nodes, outfile=None, indent=None):
     else:
       outfile.write('├─ ')
     noderep = repr(node)
-    if sys.version_info[0] < 3:
-      # python2
-      outfile.write(getattr(noderep, 'decode')('utf-8'))
-    else:
-      # python3
-      outfile.write(noderep)
+    outfile.write(noderep)
     outfile.write('\n')
 
     if not hasattr(node, 'children'):
@@ -71,17 +63,11 @@ def dump_tree_upto(nodes, history, outfile=None, indent=None):
     if history[0] is node:
       # ANSI red
       outfile.write("\u001b[31m")
-      if sys.version_info[0] < 3:
-        outfile.write(repr(node).decode('utf-8'))
-      else:
-        outfile.write(repr(node))
+      outfile.write(repr(node))
       # ANSI reset
       outfile.write("\u001b[0m")
     else:
-      if sys.version_info[0] < 3:
-        outfile.write(repr(node).decode('utf-8'))
-      else:
-        outfile.write(repr(node))
+      outfile.write(repr(node))
     outfile.write('\n')
 
     if not hasattr(node, 'children'):

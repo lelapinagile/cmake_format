@@ -3,7 +3,6 @@ Ensure that the precommit repository is up-to-date with the released versions
 of cmakelang.
 """
 
-from __future__ import absolute_import, unicode_literals
 
 import argparse
 import logging

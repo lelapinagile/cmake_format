@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=too-many-lines
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import collections
 import logging
@@ -28,7 +25,7 @@ class BodyNode(TreeNode):
   """Top level scope node contains all block-level nodes."""
 
   def __init__(self):
-    super(BodyNode, self).__init__(NodeType.BODY)
+    super().__init__(NodeType.BODY)
 
   @classmethod
   def consume(cls, ctx, tokens, breakset=None):
@@ -91,7 +88,7 @@ class FlowControlNode(TreeNode):
   """
 
   def __init__(self):
-    super(FlowControlNode, self).__init__(NodeType.FLOW_CONTROL)
+    super().__init__(NodeType.FLOW_CONTROL)
     self.blocks = []
 
   def get_block_with(self, node):

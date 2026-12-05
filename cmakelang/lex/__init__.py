@@ -1,8 +1,5 @@
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import re
-import sys
 
 from cmakelang import common
 
@@ -59,7 +56,7 @@ class SourceLocation(tuple):
     return '{}:{}'.format(self.line, self.col)
 
 
-class Token(object):
+class Token:
   """
   Lexical unit of a listfile.
   """
@@ -207,8 +204,6 @@ def tokenize(contents):
   col = 0
   offset = 0
   for tok_index, (tok_type, spelling) in enumerate(tokens):
-    if sys.version_info[0] < 3:
-      assert isinstance(spelling, unicode)
     begin = SourceLocation((lineno, col, offset))
 
     newlines = spelling.count('\n')

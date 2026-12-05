@@ -9,7 +9,7 @@ _module = importlib.import_module("cmakelang")
 
 # Override the project-specific stuff
 project = "cmakelang"
-docname = project + u'doc'
+docname = project + 'doc'
 title = project + ' Documentation'
 version = _module.__version__
 release = _module.__version__

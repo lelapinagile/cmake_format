@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 
@@ -102,7 +99,7 @@ class TupleGroupNode(ArgGroupNode):
     return tree
 
 
-class TupleParser(object):
+class TupleParser:
   def __init__(self, ntup, npargs=None, flags=None):
     if npargs is None:
       npargs = "*"
@@ -134,7 +131,7 @@ class ShellCommandNode(StandardArgTree):
     The parser acts very similar to a standard parser where `--xxx` is treated
     as a keyword argument and `-x` is treated as a flag.
     """
-    tree = super(ShellCommandNode, cls).parse(
+    tree = super().parse(
         ctx, tokens, '+', {}, [], breakstack)
     for pgroup in tree.parg_groups:
       pgroup.tags.append("cmdline")
@@ -153,7 +150,7 @@ class PatternNode(StandardArgTree):
       [PATTERN <pattern> | REGEX <regex>]
       [EXCLUDE] [PERMISSIONS <permissions>...]
     """
-    return super(PatternNode, cls).parse(
+    return super().parse(
         ctx, tokens,
         npargs='+',
         kwargs={"PERMISSIONS": PositionalParser('+'), },

@@ -1,14 +1,11 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=too-many-lines
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import contextlib
 
 from cmakelang import common
 
 
-class MockEverything(object):
+class MockEverything:
   """Dummy object which implements any interface by mocking all functions
      with an empty implementation that returns None"""
 
@@ -20,7 +17,7 @@ class MockEverything(object):
     return self._dummy
 
 
-class ParseContext(object):
+class ParseContext:
   """Global context passed through every function in the parse stack."""
 
   def __init__(self, parse_db=None, lint_ctx=None, config=None):

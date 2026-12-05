@@ -11,7 +11,7 @@ class TestVersionNumber(unittest.TestCase):
   """
 
   def __init__(self, *args):
-    super(TestVersionNumber, self).__init__(*args)
+    super().__init__(*args)
     self.init_version = None
     self.repodir = None
 

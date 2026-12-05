@@ -1,10 +1,8 @@
-# -*- coding: utf-8 -*-
 """
 Parse cmake listfiles and emit an html file containing semantic and
 syntactic annotations.
 """
 
-from __future__ import unicode_literals
 
 import io
 import logging
@@ -62,7 +60,7 @@ def get_html(node, fullpage=False):
 
   stylesheet_path = os.path.join(tpldir, "style.css")
 
-  with io.open(stylesheet_path, "r", encoding="utf-8") as infile:
+  with open(stylesheet_path, "r", encoding="utf-8") as infile:
     tpl_kwargs["stylesheet"] = infile.read()
 
   template = env.get_template("layout.html.tpl")

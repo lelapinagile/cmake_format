@@ -2,7 +2,6 @@
 Generate configuration details docpage
 """
 
-from __future__ import unicode_literals
 
 import argparse
 import io
@@ -86,7 +85,7 @@ def get_command_line(descr):
       pass
   sys.stdout.flush()
   os.dup2(stdout_copy, sys.stdout.fileno())
-  with io.open(tmppath, "r", encoding="utf-8") as infile:
+  with open(tmppath, "r", encoding="utf-8") as infile:
     content = infile.read()
   os.unlink(tmppath)
   return "\n".join(content.split("\n")[4:])
@@ -189,13 +188,13 @@ def main():
       "outfile", nargs="?", default="-")
   args = argparser.parse_args()
 
-  with io.open(args.sourcefile, "r", encoding="utf-8") as infile:
+  with open(args.sourcefile, "r", encoding="utf-8") as infile:
     data = parse_sourcefile(infile)
 
   if args.outfile == "-":
     args.outfile = os.dup(sys.stdout.fileno())
 
-  with io.open(args.outfile, "w", encoding="utf-8") as outfile:
+  with open(args.outfile, "w", encoding="utf-8") as outfile:
     outfile.write(".. _configopts:\n\n")
     write_outfile(
         outfile, data["global"], configuration.Configuration(), "global")

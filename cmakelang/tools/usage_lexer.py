@@ -1,5 +1,3 @@
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import enum
 import logging
@@ -49,7 +47,7 @@ class SourceLocation(tuple):
     return '{}:{}'.format(self.line, self.col)
 
 
-class Token(object):
+class Token:
   """
   Lexical unit of a listfile.
   """
@@ -166,7 +164,6 @@ def main():
   Dump tokenized usage text for debugging
   """
   import argparse
-  import io
   import os
   import sys
 
@@ -178,7 +175,7 @@ def main():
   if args.infile == "-":
     infile_arg = os.dup(sys.stdin.fileno())
 
-  with io.open(infile_arg, 'r') as infile:
+  with open(infile_arg, 'r') as infile:
     tokens = tokenize(infile.read())
   print('\n'.join(str(x) for x in tokens))
 

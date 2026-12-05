@@ -4,7 +4,6 @@ configuration options.
 """
 
 import argparse
-import io
 
 from cmakelang import configuration
 
@@ -26,7 +25,7 @@ def main():
 
   unique_lines = []
   common_lines = []
-  with io.open(args.infile, "r", encoding="utf-8") as infile:
+  with open(args.infile, "r", encoding="utf-8") as infile:
     for line in infile:
       if line.strip().rstrip(":") in matchlines:
         common_lines.append(line)
@@ -36,11 +35,11 @@ def main():
     for line in infile:
       common_lines.append(line)
 
-  with io.open(args.unique_outfile, "w", encoding="utf-8") as outfile:
+  with open(args.unique_outfile, "w", encoding="utf-8") as outfile:
     outfile.write("".join(unique_lines))
 
   if args.common_outfile != "/dev/null":
-    with io.open(args.common_outfile, "w", encoding="utf-8") as outfile:
+    with open(args.common_outfile, "w", encoding="utf-8") as outfile:
       outfile.write("".join(common_lines))
 
 

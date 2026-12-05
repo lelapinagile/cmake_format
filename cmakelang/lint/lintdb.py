@@ -10,10 +10,9 @@ Categories mirror pylint:
 * (F) fatal, if an error occurred which prevented cmake-lint from doing further
       processing.
 """
-from __future__ import unicode_literals
 
 
-class Lint(object):
+class Lint:
   """Basically a named-tuple to store a lint id, message format, and metadata
   """
 

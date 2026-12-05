@@ -91,9 +91,7 @@ class TestContributorAgreements(unittest.TestCase):
     """
     gpg_argv = ["gpg", "--homedir", self.homedir]
 
-    if sys.version_info < (3, 0, 0):
-      self.skipTest("no pgpy on this python version")
-    elif sys.version_info > (3, 9, 0):
+    if sys.version_info > (3, 9, 0):
       self.skipTest("pgpy broken for 3.10")
 
     # TODO(josh): For some reason importing pgpy seems to cause the

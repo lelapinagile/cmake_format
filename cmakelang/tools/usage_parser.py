@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 import sys
@@ -12,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class ChoiceNode(list):
   def __init__(self, required=False):
-    super(ChoiceNode, self).__init__()
+    super().__init__()
     self.required = required
     self.append([])
 
@@ -101,7 +98,6 @@ def main():
   Dump parse tree for debugging
   """
   import argparse
-  import io
   import os
 
   parser = argparse.ArgumentParser(description=__doc__)
@@ -112,7 +108,7 @@ def main():
   if args.infile == "-":
     infile_arg = os.dup(sys.stdin.fileno())
 
-  with io.open(infile_arg, 'r') as infile:
+  with open(infile_arg, 'r') as infile:
     tokens = tokenize(infile.read())
   parse_tree = parse(tokens)
   dump_tree([parse_tree])

@@ -3,7 +3,6 @@ Some of the test lint would get removed by my editor we have a little script to
 help generate the file.
 """
 
-import io
 import os
 import re
 import logging
@@ -16,11 +15,11 @@ def make_expect_lint():
 
   # strip test annotations from the test file make the documentation a little
   # cleaner
-  with io.open(os.path.join(thisdir, "lint_tests.cmake"), newline='') as infile:
+  with open(os.path.join(thisdir, "lint_tests.cmake"), newline='') as infile:
     content = infile.read()
   content = re.sub(
       "^# ((test)|(expect)): .*\n", "", content, flags=re.MULTILINE)
-  with io.open(
+  with open(
       os.path.join(thisdir, "expect_lint.cmake"), "w", newline='') as outfile:
     outfile.write(content)
 
@@ -30,7 +29,7 @@ def rewrite_lint_tests():
 
   # re-process the test file to re-introduce lint that is likely to have been
   # removed by an editor
-  with io.open(os.path.join(thisdir, "lint_tests.cmake"), newline='') as infile:
+  with open(os.path.join(thisdir, "lint_tests.cmake"), newline='') as infile:
     content = infile.read()
 
   lines = content.split("\n")
@@ -59,7 +58,7 @@ def rewrite_lint_tests():
   if have_changes:
     while outlines and not outlines[-1].strip():
       outlines.pop(-1)
-    with io.open(os.path.join(
+    with open(os.path.join(
         thisdir, "lint_tests.cmake"), "w", newline='') as outfile:
       outfile.write("\n".join(outlines))
 

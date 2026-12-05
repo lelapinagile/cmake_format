@@ -4,8 +4,6 @@ Ensure that changes to cmake-format don't screw current users
 
 # -*- coding: utf-8 -*-
 # pylint: disable=R1708
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import os
 import re
@@ -51,7 +49,7 @@ def iter_filelist(rootdir, include_patterns, exclude_patterns):
         yield relpath_filename
 
 
-class WrapTestWithRunFun(object):
+class WrapTestWithRunFun:
   """
   Given a instance of a bound test-method from a TestCase, wrap that with
   a callable that first calls the method, and then calls `
@@ -78,7 +76,7 @@ class DontScrewUsers(unittest.TestCase):
   TMPDIR = None
 
   def __init__(self, *args, **kwargs):
-    super(DontScrewUsers, self).__init__(*args, **kwargs)
+    super().__init__(*args, **kwargs)
     self.repository = None
     self.clonedir = None
     self.configpath = None

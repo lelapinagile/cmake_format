@@ -14,14 +14,12 @@ line (argparse) and environment (os.environ) parsers.
 Configuration options are taken first from the configuration file, then
 from the environment, then from the command line.
 """
-from __future__ import unicode_literals
 
 import collections
 import contextlib
 import inspect
 import logging
 import pprint
-import sys
 import textwrap
 
 
@@ -77,7 +75,7 @@ class ExecGlobal(dict):
   """
 
   def __init__(self, filepath):
-    super(ExecGlobal, self).__init__()
+    super().__init__()
 
     # The current stack of push/pop config sections
     self._dict_stack = []
@@ -128,42 +126,26 @@ class ExecGlobal(dict):
         return dictitem[key]
 
     # Otherwise act like a dictionary
-    return super(ExecGlobal, self).__getitem__(key)
+    return super().__getitem__(key)
 
   def __setitem__(self, key, value):
     if self._dict_stack:
       self._dict_stack[-1][key] = value
     else:
-      super(ExecGlobal, self).__setitem__(key, value)
-
-
-def _emulate_setname(subclass):
-  # pylint: disable=protected-access
-  for key, value in subclass.__dict__.items():
-    if key.startswith("_"):
-      continue
-
-    if hasattr(value, "__set_name__"):
-      getattr(value, "__set_name__")(subclass, key)
+      super().__setitem__(key, value)
 
 
 class ConfigMeta(type):
-  """Metaclass that calls __set_name__ on all subclass descriptors for pythons
-  prior to 3.6
+  """Metaclass that calls __set_name__ on descriptors assigned to the class
+  after it is created.
   """
-
-  def __new__(mcs, name, bases, dct):
-    subclass = type.__new__(mcs, name, bases, dct)
-    if sys.version_info < (3, 6, 0):
-      _emulate_setname(subclass)
-    return subclass
 
   def __setattr__(cls, name, value):
     if hasattr(value, "__set_name__"):
       getattr(value, "__set_name__")(cls, name)
 
 
-class Descriptor(object):
+class Descriptor:
   # TODO(josh): consider storing a global construction order among
   # descriptors. This would allow us to iterate over config object descriptors
   # in deterministic (construction) order even in pythons where
@@ -176,7 +158,7 @@ class SubtreeDescriptor(Descriptor):
      objects."""
 
   def __init__(self, subtree_class):
-    super(SubtreeDescriptor, self).__init__()
+    super().__init__()
     self.name = "<unnamed>"
     self.subtree_class = subtree_class
 
@@ -198,8 +180,6 @@ class SubtreeDescriptor(Descriptor):
   def __set_name__(self, owner, name):
     # pylint: disable=protected-access
     owner._field_registry.append(self)
-    if sys.version_info < (3, 0, 0):
-      name = name.decode("utf-8")
     self.name = name
 
   def consume_value(self, obj, value_dict):
@@ -222,10 +202,7 @@ class SubtreeDescriptor(Descriptor):
     self.subtree_class.add_to_argparser(argparser)
 
 
-if sys.version_info >= (3, 0, 0):
-  VALUE_TYPES = (str, int, float)
-else:
-  VALUE_TYPES = (str, unicode, int, float)
+VALUE_TYPES = (str, int, float)
 
 
 class FieldDescriptor(Descriptor):
@@ -234,7 +211,7 @@ class FieldDescriptor(Descriptor):
   """
 
   def __init__(self, default_value=None, helptext=None, choices=None):
-    super(FieldDescriptor, self).__init__()
+    super().__init__()
     self.default_value = default_value
     self.helptext = helptext
     self.choices = choices
@@ -253,8 +230,6 @@ class FieldDescriptor(Descriptor):
   def __set_name__(self, owner, name):
     # pylint: disable=protected-access
     owner._field_registry.append(self)
-    if sys.version_info < (3, 0, 0):
-      name = name.decode("utf-8")
     self.name = name
 
   def consume_value(self, obj, value):

@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=W0613
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
 
@@ -36,7 +33,7 @@ class ArgGroupNode(TreeNode):
      well as the argument subtree of a keyword."""
 
   def __init__(self):
-    super(ArgGroupNode, self).__init__(NodeType.ARGGROUP)
+    super().__init__(NodeType.ARGGROUP)
     self.spec = None
 
 
@@ -53,7 +50,7 @@ class StandardArgTree(ArgGroupNode):
   """
 
   def __init__(self):
-    super(StandardArgTree, self).__init__()
+    super().__init__()
     self.parg_groups = []
     self.kwarg_groups = []
     self.cmdspec = None
@@ -225,7 +222,7 @@ class StandardArgTree(ArgGroupNode):
         ctx, tokens, CommandSpec("<none>", pargspecs), kwargs, breakstack)
 
 
-class StandardParser(object):
+class StandardParser:
   def __init__(self, npargs=None, kwargs=None, flags=None, doc=None):
     if npargs is None:
       npargs = "*"
@@ -244,7 +241,7 @@ class StandardParser(object):
         ctx, tokens, self.npargs, self.kwargs, self.flags, breakstack)
 
 
-class StandardParser2(object):
+class StandardParser2:
   def __init__(self, cmdspec=None, funtree=None, doc=None):
     if cmdspec is None:
       cmdspec = ("<none>", "*")
@@ -273,7 +270,7 @@ class KeywordNode(TreeNode):
      comments."""
 
   def __init__(self):
-    super(KeywordNode, self).__init__(NodeType.KEYWORD)
+    super().__init__(NodeType.KEYWORD)
     self.token = None
 
   @classmethod
@@ -290,7 +287,7 @@ class KeywordGroupNode(TreeNode):
   """Argument subtree for a keyword and its arguments."""
 
   def __init__(self):
-    super(KeywordGroupNode, self).__init__(NodeType.KWARGGROUP)
+    super().__init__(NodeType.KWARGGROUP)
     self.keyword = None
     self.body = None
 
@@ -325,7 +322,7 @@ class PositionalGroupNode(TreeNode):
   """Argument subtree for one or more single positional argument tokens."""
 
   def __init__(self, sortable=False, tags=None):
-    super(PositionalGroupNode, self).__init__(NodeType.PARGGROUP)
+    super().__init__(NodeType.PARGGROUP)
     self.sortable = sortable
     self.spec = None
     self.tags = []
@@ -449,7 +446,7 @@ class PositionalGroupNode(TreeNode):
     return cls.parse2(ctx, tokens, spec, breakstack)
 
 
-class PositionalParser(object):
+class PositionalParser:
   def __init__(self, npargs=None, flags=None, sortable=False):
     if npargs is None:
       npargs = "*"
@@ -469,7 +466,7 @@ class ParenGroupNode(TreeNode):
   """Argument subtree for a parenthetical group."""
 
   def __init__(self):
-    super(ParenGroupNode, self).__init__(NodeType.PARENGROUP)
+    super().__init__(NodeType.PARENGROUP)
 
   @classmethod
   def parse(cls, ctx, tokens, _breakstack):

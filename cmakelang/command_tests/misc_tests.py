@@ -1,9 +1,6 @@
-# -*- coding: utf-8 -*-
 # pylint: disable=bad-continuation
 # pylint: disable=too-many-lines
-from __future__ import unicode_literals
 
-import io
 import os
 import unittest
 
@@ -135,9 +132,9 @@ project(cmakelang_test)
     outfile_path = os.path.join(
         thisdir, '..', 'format/testdata', 'test_out.cmake')
 
-    with io.open(infile_path, 'r', encoding='utf8') as infile:
+    with open(infile_path, 'r', encoding='utf8') as infile:
       infile_text = infile.read()
-    with io.open(outfile_path, 'r', encoding='utf8') as outfile:
+    with open(outfile_path, 'r', encoding='utf8') as outfile:
       outfile_text = outfile.read()
 
     self.source_str = infile_text

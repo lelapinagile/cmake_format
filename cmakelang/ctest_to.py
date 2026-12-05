@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Parse ctest testfiles and re-emit the test specification in a more structured
 format.
@@ -22,7 +21,7 @@ from cmakelang import parse
 logger = logging.getLogger(__name__)
 
 
-class TestSpec(object):
+class TestSpec:
   """Stores agregated ctest specification, including the name, command, and
      any properties that are set.
   """
@@ -88,7 +87,7 @@ class TestSpec(object):
     return elem
 
 
-class ParseContext(object):
+class ParseContext:
   """Persistent context for testfile parsing. Stores a queue of directories
      to process, and callbacks for each of the different cmake statements.
   """
@@ -200,7 +199,7 @@ class ParseContext(object):
     if not os.path.exists(filepath):
       logger.warning("%s does not exist", filepath)
       return
-    with io.open(filepath, "r", encoding="utf-8") as infile:
+    with open(filepath, "r", encoding="utf-8") as infile:
       infile_content = infile.read()
     tokens = lex.tokenize(infile_content)
     _ = parse.parse(tokens, self.get_db())
