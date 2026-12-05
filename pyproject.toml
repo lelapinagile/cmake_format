@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cmake-format-ng"
+dynamic = ["version"]
+description = "Maintained fork of cmake-format: format and lint CMake listfiles"
+readme = { file = "cmakelang/doc/README.rst", content-type = "text/x-rst" }
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Josh Bialkowski", email = "josh.bialkowski@gmail.com" }]
+maintainers = [{ name = "lelapinagile" }]
+keywords = ["cmake", "format", "formatter", "lint", "linter"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+YAML = ["pyyaml>=5.4"]
+html-gen = ["jinja2>=3.1.6"]
+
+[project.urls]
+Homepage = "https://github.com/lelapinagile/cmake_format"
+Source = "https://github.com/lelapinagile/cmake_format"
+Issues = "https://github.com/lelapinagile/cmake_format/issues"
+Upstream = "https://github.com/cheshirekow/cmake_format"
+
+[project.scripts]
+cmake-annotate = "cmakelang.annotate:main"
+cmake-format = "cmakelang.format.__main__:main"
+cmake-lint = "cmakelang.lint.__main__:main"
+cmake-genparsers = "cmakelang.genparsers:main"
+ctest-to = "cmakelang.ctest_to:main"
+
+[tool.setuptools]
+packages = [
+  "cmakelang",
+  "cmakelang.format",
+  "cmakelang.lex",
+  "cmakelang.lint",
+  "cmakelang.parse",
+  "cmakelang.parse.funs",
+]
+include-package-data = false
+
+[tool.setuptools.package-data]
+cmakelang = ["templates/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cmakelang.__version__" }

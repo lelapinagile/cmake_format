@@ -5,6 +5,25 @@ Changelog
 .. default-role:: literal
 
 -----------
+v0.7 series
+-----------
+
+v0.7.0
+------
+
+* Publish as ``cmake-format-ng`` on PyPI (maintained fork of cmakelang)
+* Fix crash on Python 3.15: replace ``re.Scanner``, which no longer accepts
+  capturing groups (python/cpython#140797)
+* Fix the backreference in bracket-argument lexing
+* Add parser specs for commands from CMake 3.13 to 4.5 (``block``,
+  ``cmake_path``, ``cmake_language``, ``target_link_options`` and others)
+* Require Python 3.9+, drop Python 2 support and the ``six`` dependency
+* Package with ``pyproject.toml``; drop the ``cmake-annotate``,
+  ``cmake-format``, ``cmake-lint`` and ``cmake-parse`` meta packages
+* Add GitHub Actions CI and Trusted Publishing release workflow
+* Add ``.pre-commit-hooks.yaml`` so the repo works as a pre-commit hook
+
+-----------
 v0.6 series
 -----------
 

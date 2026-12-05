@@ -24,7 +24,6 @@ import pprint
 import sys
 import textwrap
 
-import six
 
 logger = logging.getLogger(__name__)
 
@@ -337,7 +336,7 @@ def warn_unused(kwargs):
         "\n  ".join(unused))
 
 
-class ConfigObject(six.with_metaclass(ConfigMeta)):
+class ConfigObject(metaclass=ConfigMeta):
   """
   Base class for encapsulationg options/parameters
   """

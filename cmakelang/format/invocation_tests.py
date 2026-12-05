@@ -24,13 +24,16 @@ class TestInvocations(unittest.TestCase):
 
     # NOTE(josh): bazel uses PYTHONPATH to import pip dependencies
     hostenv = os.environ.copy()
-    python_path_parts = hostenv.get("PYTHONPATH", "").split(":")
+    python_path_parts = hostenv.get("PYTHONPATH", "").split(os.pathsep)
     if not python_path_parts[0]:
       python_path_parts.pop(0)
     python_path_parts.append(os.path.dirname(parentdir))
     self.env = {
-        'PYTHONPATH': ":".join(python_path_parts)
+        'PYTHONPATH': os.pathsep.join(python_path_parts)
     }
+    # NOTE: Windows needs SYSTEMROOT to initialize the interpreter
+    if "SYSTEMROOT" in hostenv:
+      self.env["SYSTEMROOT"] = hostenv["SYSTEMROOT"]
 
     configpath = os.path.join(thisdir, 'testdata', 'cmake-format.py')
     self.tempconfig = os.path.join(self.tempdir, '.cmake-format.py')
@@ -110,6 +113,7 @@ class TestInvocations(unittest.TestCase):
     os.close(ofd)
     shutil.copyfile(infile_path, tmpfile_path)
     os.chmod(tmpfile_path, 0o755)
+    mode_before = os.stat(tmpfile_path).st_mode
     subprocess.check_call([sys.executable, '-Bm', 'cmakelang.format',
                            '-i', tmpfile_path], cwd=self.tempdir, env=self.env)
 
@@ -123,8 +127,9 @@ class TestInvocations(unittest.TestCase):
     if delta_lines:
       raise AssertionError('\n'.join(delta_lines[2:]))
 
-    # Verify permissions are preserved
-    self.assertEqual(oct(os.stat(tmpfile_path).st_mode)[-3:], "755")
+    # Verify permissions are preserved. NOTE: compare with the mode before
+    # formatting because Windows only models the read-only bit.
+    self.assertEqual(oct(os.stat(tmpfile_path).st_mode), oct(mode_before))
 
   def test_check_invocation(self):
     """
@@ -135,7 +140,7 @@ class TestInvocations(unittest.TestCase):
     unformatted_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     formatted_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    with open("/dev/null", "wb") as devnull:
+    with open(os.devnull, "wb") as devnull:
       statuscode = subprocess.call([
           sys.executable, '-Bm', 'cmakelang.format',
           '--check', unformatted_path], env=self.env, stderr=devnull)
@@ -155,29 +160,18 @@ class TestInvocations(unittest.TestCase):
     infile_path = os.path.join(thisdir, 'testdata', 'test_in.cmake')
     expectfile_path = os.path.join(thisdir, 'testdata', 'test_out.cmake')
 
-    stdinpipe = os.pipe()
-    stdoutpipe = os.pipe()
+    with io.open(infile_path, 'r', encoding='utf-8', newline='') as infile:
+      input_bytes = infile.read().encode('utf-8')
 
-    def preexec():
-      os.close(stdinpipe[1])
-      os.close(stdoutpipe[0])
-
-    # pylint: disable=W1509
-    proc = subprocess.Popen([sys.executable, '-Bm', 'cmakelang.format', '-'],
-                            stdin=stdinpipe[0], stdout=stdoutpipe[1],
-                            cwd=self.tempdir, env=self.env, preexec_fn=preexec)
-    os.close(stdinpipe[0])
-    os.close(stdoutpipe[1])
-
-    with io.open(infile_path, 'r', encoding='utf-8') as infile:
-      with io.open(stdinpipe[1], 'w', encoding='utf-8') as outfile:
-        for line in infile:
-          outfile.write(line)
-
-    with io.open(stdoutpipe[0], 'r', encoding='utf-8') as infile:
-      actual_text = infile.read()
-
-    proc.wait()
+    # NOTE: subprocess.run with input= works on all platforms; the previous
+    # os.pipe()+preexec_fn version did not work on Windows.
+    proc = subprocess.run([sys.executable, '-Bm', 'cmakelang.format', '-'],
+                          input=input_bytes, stdout=subprocess.PIPE,
+                          cwd=self.tempdir, env=self.env, check=True)
+    actual_text = proc.stdout.decode('utf-8')
+    if os.name == 'nt':
+      # stdout is a text stream on Windows and may translate newlines
+      actual_text = actual_text.replace('\r\n', '\n')
 
     with io.open(expectfile_path, 'r', encoding='utf8') as infile:
       expected_text = infile.read()

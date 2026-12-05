@@ -1,0 +1,56 @@
+name: Release
+
+# Publishes to PyPI with Trusted Publishing (OIDC), so no API token is stored.
+# One-time setup: https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/
+#   PyPI project name: cmake-format-ng
+#   Owner/repository:  lelapinagile/cmake_format
+#   Workflow name:     release.yml
+#   Environment name:  pypi
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(python -c "import cmakelang; print(cmakelang.__version__)")
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version}" >&2
+            exit 1
+          fi
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/cmake-format-ng/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

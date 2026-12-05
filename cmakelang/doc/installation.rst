@@ -18,13 +18,13 @@ Install with pip
 The easiest way to install ``cmakelang`` is from `pypi.org`_
 using `pip`_. For example::
 
-    pip install cmakelang
+    pip install cmake-format-ng
 
 If you're on a linux-type system (such as ubuntu) the above command might not
 work if it would install into a system-wide location. If that's what you
 really want you might need to use :code:`sudo`, e.g.::
 
-    sudo pip install cmakelang
+    sudo pip install cmake-format-ng
 
 In general though I wouldn't really recommend doing that though since things
 can get pretty messy between your system python distributions and your
@@ -40,16 +40,16 @@ which I would probably recommend for most users.
    If you wish to use a configuration file in YAML format you'll want to
    install with the optional ``YAML`` feature, e.g.::
 
-       pip install cmakelang[YAML]
+       pip install cmake-format-ng[YAML]
 
    or manually install ``pyyaml``. Likewise, if you'd like to use the HTML
    annotator you may install with the optional ``html-gen`` feature, e.g.::
 
-       pip install cmakelang[html-gen]
+       pip install cmake-format-ng[html-gen]
 
    or you may install ``jinja2`` manually.
 
-.. _`pypi.org`: https://pypi.org/project/cmakelang/
+.. _`pypi.org`: https://pypi.org/project/cmake-format-ng/
 .. _pip: https://pip.pypa.io/en/stable/
 
 Install from source
@@ -58,10 +58,10 @@ Install from source
 You can also install from source with pip. You can download a release package
 from github__ or pypi__ and then install it directly with pip. For example::
 
-  pip install v0.6.13.tar.gz
+  pip install v0.7.0.tar.gz
 
-.. __: https://github.com/cheshirekow/cmake_format/releases
-.. __: https://pypi.org/project/cmake-format/#files
+.. __: https://github.com/lelapinagile/cmake_format/releases
+.. __: https://pypi.org/project/cmake-format-ng/#files
 
 Note that the release packages on github are automatically generated from git
 tags which are the same commit used to generate the corresponding version
@@ -70,12 +70,12 @@ github or pypi shouldn't matter.
 
 Pip can also install directly from github. For example::
 
-    pip install git+https://github.com/cheshirekow/cmake_format.git
+    pip install git+https://github.com/lelapinagile/cmake_format.git
 
 If you wish to test a pre-release or dev package from a branch called
 ``foobar`` you can install it with::
 
-    pip install "git+https://github.com/cheshirekow/cmake_format.git@foobar"
+    pip install "git+https://github.com/lelapinagile/cmake_format.git@foobar"
 
 IDE Integrations
 ================
@@ -103,10 +103,11 @@ formatter, ``cmake-format``, to your hooks with the following addition to your
 .. code:: yaml
 
    repos:
-     - repo: https://github.com/cheshirekow/cmake-format-precommit
-       rev: v0.6.13
+     - repo: https://github.com/lelapinagile/cmake_format
+       rev: v0.7.0
        hooks:
        - id: cmake-format
+       - id: cmake-lint
 
 Docker Images
 =============
