@@ -1,0 +1,4 @@
+# Bulk reformatting commits, hidden from 'git blame' (GitHub reads this file
+# automatically; locally run: git config blame.ignoreRevsFile .git-blame-ignore-revs)
+# Ruff lint fixes and formatting
+475674e59db6e405bff1dbc2b28457c458b70072
